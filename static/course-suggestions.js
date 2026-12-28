@@ -54,13 +54,10 @@ function renderSuggestions() {
     a.href='/static/courses.html?cours='+item.slug+(item.alternative?'&variante=guide':'');
     title.textContent=item.alternative?item.alt.title:item.title;
     const quizLabel=item.quizScore===null?'Quiz à faire':item.quizScore<.6?'Quiz '+Math.round(item.quizScore*100)+' % · à réviser':item.quizScore>=.8?'Quiz '+Math.round(item.quizScore*100)+' % · acquis':'Quiz '+Math.round(item.quizScore*100)+' %';
-    desc.textContent=(item.alternative?'Alternative après votre note de '+item.note+'/5':item.note?'Votre note : '+item.note+'/5':'Pas encore évalué')+' · '+quizLabel+' · OULAD '+item.module+' · Lire →';
+    desc.textContent=(item.alternative?'Leçon alternative':item.note?'Votre note : '+item.note+'/5':'Pas encore évalué')+' · '+quizLabel;
     a.append(title,desc);root.append(a);
     if (study) EduStudy.event('exposure',item.module);
   }
-  const mode=document.getElementById('ranking-mode');
-  if (mode) mode.textContent=study?.arm==='A'?'Étude · classement par popularité OULAD' : !signals?'Signaux OULAD indisponibles ou en chargement.' : warm ?
-    'Top 3 personnalisé · quiz, notes et voisins OULAD · MMR' : 'Top 3 découverte · popularité OULAD · quiz et MMR';
 }
 renderSuggestions();
 fetch('/api/course-signals').then(r=>{if(!r.ok)throw new Error();return r.json();}).then(s=>{signals=s;renderSuggestions();}).catch(()=>{});
