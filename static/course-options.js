@@ -10,8 +10,9 @@
     if (catalog) {
       const a=document.createElement('a'), title=document.createElement('b'), desc=document.createElement('span'), link=document.createElement('strong');
       a.href='/static/courses.html?cours='+course.slug;
-      title.textContent=course.title; desc.textContent=course.description + ' · Repère OULAD ' + course.module; link.textContent='Lire le cours →';
+      title.textContent=course.title; desc.textContent=course.description; link.textContent='Lire le cours →';
       a.append(title,desc,link); catalog.append(a);
     }
   }
 })();
+
