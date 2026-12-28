@@ -54,7 +54,6 @@ function readCourse(index, guided = false) {
     } catch {}
   }
   el('course-title').textContent = course.title;
-  el('course-reference').textContent = 'Correspondance de démonstration : module OULAD ' + courseMap[index].module;
   const official = [
     ['Google — Machine Learning Crash Course','https://developers.google.com/machine-learning/crash-course?hl=fr'],
     ['Oracle — Apprendre Java','https://dev.java/learn/'],
@@ -137,3 +136,4 @@ window.addEventListener('popstate', () => {
 window.addEventListener('pageshow', event => {
   if (event.persisted) location.reload();
 });
+
