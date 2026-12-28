@@ -27,6 +27,12 @@
     <p>Information sur la confidentialité · Loi 09-08</p>
     <small>Votre profil reste dans ce navigateur. Le partage de notes pseudonymisées est facultatif et fait l’objet d’un accord séparé. Vous pouvez effacer le profil à tout moment. Cette démonstration ne vérifie pas votre identité ni votre appartenance à une cohorte.</small>
     <label><input id="student-consent" type="checkbox" required> J’accepte la conservation locale de mon profil pour personnaliser mes suggestions.</label>
+      <fieldset id="study-fieldset">
+        <legend>Étude TN / TA (facultative)</legend>
+        <small>La participation est proposée seulement après votre accord de conservation locale du profil. Si vous cochez cette case, EduRec enverra au serveur un identifiant aléatoire, votre cohorte déclarée, les cours proposés, ouverts ou terminés, vos scores de quiz et vos réponses de satisfaction. Votre nom affiché n’est pas envoyé. Vous pouvez retirer cet accord et demander la suppression de vos données terrain à tout moment.</small>
+        <label><input id="study-consent" type="checkbox"> J’accepte séparément de participer à l’étude et à l’envoi de ces données pseudonymisées.</label>
+        <p id="study-enroll-status" role="status"></p>
+      </fieldset>
     <p id="entry-error" role="alert"></p><button class="home-primary" type="submit">Continuer vers mon espace →</button>
   </form>
 </section>
@@ -40,17 +46,8 @@
 <div id="course-suggestions" class="home-course-grid"></div></section>
 <section class="student-block" id="catalogue"><div class="eyebrow">CATALOGUE</div><h2>Explorer les cours</h2>
 <div class="home-course-grid" id="course-catalog-grid"></div></section>
-<section class="student-block" id="field-study">
-  <div class="eyebrow">ÉTUDE FACULTATIVE</div><h2>Participer à l’étude TN / TA</h2>
-  <p>Avec votre accord, EduRec enregistre sous un identifiant aléatoire votre cohorte déclarée, les cours proposés, ouverts ou terminés, vos scores de quiz et vos réponses de satisfaction. Ces données servent à comparer deux classements et à entraîner un modèle agrégé.</p>
-  <p>Le nom affiché reste local. La participation est facultative. Vous pouvez retirer votre accord et supprimer vos données individuelles à tout moment. Les résultats déjà consultés ne peuvent pas être annulés.</p>
-  <label id="study-agreement"><input type="checkbox" id="study-consent"> J’accepte de participer à cette étude et au traitement décrit ci-dessus.</label>
-  <button type="button" id="study-enroll" class="home-primary">Participer à l’étude</button>
-  <button type="button" id="study-withdraw" hidden>Retirer mon accord et mes données terrain</button>
-  <p id="study-status" role="status"></p>
-</section>
-
 
 
 <footer class="student-footer">EduRec · Votre profil reste dans votre navigateur.</footer>
-</main><script src="/static/course-map.js?v=1"></script><script src="/static/study-client.js?v=1"></script><script src="/static/study-home.js?v=1"></script><script src="/static/course-options.js?v=2"></script><script src="/static/student-entry.js?v=11"></script><script src="/static/ranking.js?v=2"></script><script src="/static/alternatives.js?v=3"></script><script src="/static/course-suggestions.js?v=12"></script></body></html>
+</main><script src="/static/course-map.js?v=1"></script><script src="/static/study-client.js?v=2"></script><script src="/static/course-options.js?v=2"></script><script src="/static/student-entry.js?v=12"></script><script src="/static/ranking.js?v=2"></script><script src="/static/alternatives.js?v=3"></script><script src="/static/course-suggestions.js?v=12"></script></body></html>
+
