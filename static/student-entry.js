@@ -71,6 +71,7 @@ form.addEventListener('submit', async event => {
   const cohort = document.getElementById('student-cohort').value;
   const subjects = [...form.querySelectorAll('input[name="subject"]:checked')].map(x => x.value);
   const consent = document.getElementById('student-consent').checked;
+  const studyConsent = document.getElementById('study-consent')?.checked === true;
   if (!name || !cohort || subjects.length < 3 || subjects.length > 5 || !consent) {
     document.getElementById('entry-error').textContent = 'Renseignez votre nom, votre cohorte, 3 à 5 cours et votre accord local.';
     return;
@@ -99,6 +100,13 @@ form.addEventListener('submit', async event => {
   const profile = {name,cohort,subjects,consent};
   localStorage.setItem(entryKey,JSON.stringify(profile));
   localStorage.removeItem(signedOutKey);
+  if (studyConsent) {
+    try {
+      await window.EduStudy.enroll(cohort);
+    } catch {
+      alert('Votre profil local est créé, mais votre inscription facultative à l’étude n’a pas été confirmée. Vous pourrez réessayer plus tard.');
+    }
+  }
   history.replaceState({}, '', '/');
   location.reload();
 });
@@ -138,4 +146,5 @@ if (new URLSearchParams(location.search).get('profil') === 'efface') {
   document.getElementById('entry-error').textContent = 'Profil effacé. Vous pouvez commencer un nouveau parcours.';
   history.replaceState({}, '', '/');
 }
+
 
