@@ -46,6 +46,15 @@ function attachActivities(index, guided = false) {
     if(position===questions.length) {
       const result=document.createElement('p'); result.setAttribute('role','status');
       result.textContent='Quiz terminé · Score : '+score+' / '+questions.length;
+      const percent=score/questions.length;
+      const scoreKey='edurec.course.quiz-scores';
+      let saved={};
+      try{saved=JSON.parse(localStorage.getItem(scoreKey)||'{}')||{};}catch{}
+      const previous=saved[courseMap[index].slug];
+      saved[courseMap[index].slug]={score:percent,total:questions.length,correct:score,
+        attempts:(previous?.attempts||0)+1,updatedAt:new Date().toISOString()};
+      localStorage.setItem(scoreKey,JSON.stringify(saved));
+      window.dispatchEvent(new CustomEvent('edurec:quiz-result',{detail:{slug:courseMap[index].slug,score:percent}}));
       window.EduStudy?.event('quiz',courseMap[index].module,score/questions.length);
       const retry=document.createElement('button'); retry.className='btn primary'; retry.textContent='Recommencer';
       retry.onclick=()=>{position=0;score=0;answered=false;draw();};
@@ -90,3 +99,4 @@ function attachActivities(index, guided = false) {
     status.textContent='Merci pour votre réponse : '+select.value+'.';};
   root.append(survey);
 }
+
