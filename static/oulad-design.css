@@ -1,0 +1,155 @@
+#oulad-panel {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #dce9e3;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 26px #193c3310;
+}
+#oulad-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 24px;
+  cursor: pointer;
+  list-style: none;
+  background: linear-gradient(110deg, #edf6f1, #fff 80%);
+}
+#oulad-panel > summary::-webkit-details-marker { display: none; }
+#oulad-panel > summary:focus-visible,
+#oulad-panel button:focus-visible,
+#oulad-panel select:focus-visible,
+#oulad-panel .oulad-federated summary:focus-visible {
+  outline: 3px solid #319889;
+  outline-offset: -3px;
+}
+.oulad-icon {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--teal, #258b7d);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px #258b7d30;
+}
+.oulad-icon svg { width: 27px; height: 27px; }
+.oulad-heading { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.oulad-heading .oulad-kicker {
+  color: #438477;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.25px;
+}
+.oulad-heading strong { color: var(--navy, #102a43); font-size: 21px; line-height: 1.25; }
+.oulad-heading > span:last-child { color: #607b80; font-size: 13px; }
+.oulad-chevron {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #d7e8df;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+}
+.oulad-chevron::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #377e72;
+  border-bottom: 2px solid #377e72;
+  transform: translateY(-2px) rotate(45deg);
+}
+#oulad-panel[open] .oulad-chevron::after { transform: translateY(2px) rotate(225deg); }
+.oulad-body { padding: 18px 24px 24px; border-top: 1px solid #e4ede7; }
+#oulad-panel .oulad-intro { color: #607681; font-size: 14px; line-height: 1.6; margin: 0 0 16px; }
+.oulad-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  background: #f3f8f5;
+  border: 1px solid #e0ebe4;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+.oulad-toolbar label { display: grid; gap: 6px; color: #37576a; font-size: 12px; font-weight: 700; }
+#oulad-module {
+  min-width: 190px;
+  padding: 9px 12px;
+  border: 1px solid #cddfd6;
+  border-radius: 7px;
+  background: #fff;
+  color: #25485a;
+  font: inherit;
+  font-weight: 500;
+}
+#oulad-mode { margin: 0; color: #46776c; font-size: 12px; line-height: 1.5; }
+.oulad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.oulad-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #e0eae4;
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.oulad-card:hover { border-color: #b8d8ca; box-shadow: 0 4px 14px #193c330d; }
+.oulad-card-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.oulad-type, .oulad-module-tag {
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.oulad-type { color: #267b6c; background: #e5f3eb; }
+.oulad-module-tag { color: #586f7c; background: #f0f4f5; }
+.oulad-card h3 { margin: 0; color: var(--navy, #102a43); font-size: 16px; overflow-wrap: anywhere; }
+.oulad-card .oulad-reason { margin: 0; color: #607681; font-size: 13px; line-height: 1.45; }
+.oulad-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+#oulad-panel .oulad-action {
+  border: 1px solid #d8e8df;
+  border-radius: 7px;
+  padding: 7px 9px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: #39796c;
+  background: #f6faf7;
+  cursor: pointer;
+}
+#oulad-panel .oulad-action:hover { background: #e4f2e9; border-color: #b2d6c5; }
+.oulad-federated {
+  margin-top: 18px;
+  padding: 13px 15px;
+  border: 1px solid #e0eae4;
+  border-radius: 10px;
+  background: #f7faf8;
+  color: #526c76;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.oulad-federated summary { cursor: pointer; color: #315e55; font-weight: 700; }
+.oulad-federated label { display: block; margin: 10px 0; }
+.oulad-federated input { accent-color: #258b7d; }
+@media (max-width: 700px) {
+  .oulad-grid { grid-template-columns: 1fr; }
+  #oulad-panel > summary { padding: 16px; gap: 11px; }
+  .oulad-body { padding: 14px; }
+  .oulad-heading strong { font-size: 18px; }
+  .oulad-icon { width: 40px; height: 40px; flex-basis: 40px; border-radius: 11px; }
+  .oulad-toolbar { align-items: stretch; }
+  .oulad-toolbar label, #oulad-module { width: 100%; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oulad-card { transition: none; }
+}

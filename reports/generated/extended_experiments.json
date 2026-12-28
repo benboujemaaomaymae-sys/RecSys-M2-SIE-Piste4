@@ -1,0 +1,331 @@
+{
+  "dataset": "OULAD",
+  "split": "80% last_day per module/presentation; shared cutoff",
+  "seeds": [
+    {
+      "seed": 0,
+      "metrics": {
+        "popularite": {
+          "precision": 0.60051,
+          "recall": 0.41105,
+          "ndcg": 0.73226
+        },
+        "item_cf": {
+          "precision": 0.31371,
+          "recall": 0.1508,
+          "ndcg": 0.34521
+        },
+        "svd": {
+          "precision": 0.5731,
+          "recall": 0.37634,
+          "ndcg": 0.67568
+        },
+        "hybride": {
+          "precision": 0.52183,
+          "recall": 0.33609,
+          "ndcg": 0.61064
+        },
+        "sans_popularite": {
+          "precision": 0.28223,
+          "recall": 0.13119,
+          "ndcg": 0.30062
+        },
+        "sans_cf": {
+          "precision": 0.56497,
+          "recall": 0.37757,
+          "ndcg": 0.68061
+        },
+        "sans_contenu": {
+          "precision": 0.55178,
+          "recall": 0.36564,
+          "ndcg": 0.66239
+        },
+        "fedmf_sigma_0.0": {
+          "precision": 0.10964,
+          "recall": 0.06297,
+          "ndcg": 0.12276
+        },
+        "fedmf_sigma_2.0": {
+          "precision": 0.10457,
+          "recall": 0.06487,
+          "ndcg": 0.11275
+        },
+        "hybride_mmr": {
+          "precision": 0.48832,
+          "recall": 0.37084,
+          "ndcg": 0.59971
+        }
+      },
+      "evaluated": 197
+    },
+    {
+      "seed": 1,
+      "metrics": {
+        "popularite": {
+          "precision": 0.57626,
+          "recall": 0.39411,
+          "ndcg": 0.6949
+        },
+        "item_cf": {
+          "precision": 0.30202,
+          "recall": 0.15353,
+          "ndcg": 0.33409
+        },
+        "svd": {
+          "precision": 0.55808,
+          "recall": 0.35892,
+          "ndcg": 0.64515
+        },
+        "hybride": {
+          "precision": 0.50101,
+          "recall": 0.30083,
+          "ndcg": 0.57651
+        },
+        "sans_popularite": {
+          "precision": 0.26465,
+          "recall": 0.1332,
+          "ndcg": 0.27384
+        },
+        "sans_cf": {
+          "precision": 0.55859,
+          "recall": 0.34812,
+          "ndcg": 0.65337
+        },
+        "sans_contenu": {
+          "precision": 0.53131,
+          "recall": 0.33496,
+          "ndcg": 0.61768
+        },
+        "fedmf_sigma_0.0": {
+          "precision": 0.11515,
+          "recall": 0.06056,
+          "ndcg": 0.12668
+        },
+        "fedmf_sigma_2.0": {
+          "precision": 0.1096,
+          "recall": 0.06747,
+          "ndcg": 0.11421
+        },
+        "hybride_mmr": {
+          "precision": 0.48131,
+          "recall": 0.3486,
+          "ndcg": 0.57524
+        }
+      },
+      "evaluated": 198
+    },
+    {
+      "seed": 2,
+      "metrics": {
+        "popularite": {
+          "precision": 0.598,
+          "recall": 0.37109,
+          "ndcg": 0.69267
+        },
+        "item_cf": {
+          "precision": 0.2995,
+          "recall": 0.13806,
+          "ndcg": 0.32849
+        },
+        "svd": {
+          "precision": 0.565,
+          "recall": 0.33689,
+          "ndcg": 0.63896
+        },
+        "hybride": {
+          "precision": 0.511,
+          "recall": 0.28424,
+          "ndcg": 0.56666
+        },
+        "sans_popularite": {
+          "precision": 0.2645,
+          "recall": 0.11532,
+          "ndcg": 0.27961
+        },
+        "sans_cf": {
+          "precision": 0.5525,
+          "recall": 0.32406,
+          "ndcg": 0.63111
+        },
+        "sans_contenu": {
+          "precision": 0.5525,
+          "recall": 0.33237,
+          "ndcg": 0.62418
+        },
+        "fedmf_sigma_0.0": {
+          "precision": 0.097,
+          "recall": 0.05881,
+          "ndcg": 0.10393
+        },
+        "fedmf_sigma_2.0": {
+          "precision": 0.0985,
+          "recall": 0.05729,
+          "ndcg": 0.1005
+        },
+        "hybride_mmr": {
+          "precision": 0.4675,
+          "recall": 0.31845,
+          "ndcg": 0.55091
+        }
+      },
+      "evaluated": 200
+    }
+  ],
+  "summary": {
+    "popularite": {
+      "precision": {
+        "mean": 0.59159,
+        "std": 0.01089
+      },
+      "recall": {
+        "mean": 0.39208,
+        "std": 0.01638
+      },
+      "ndcg": {
+        "mean": 0.70661,
+        "std": 0.01816
+      }
+    },
+    "item_cf": {
+      "precision": {
+        "mean": 0.30508,
+        "std": 0.00619
+      },
+      "recall": {
+        "mean": 0.14746,
+        "std": 0.00674
+      },
+      "ndcg": {
+        "mean": 0.33593,
+        "std": 0.00695
+      }
+    },
+    "svd": {
+      "precision": {
+        "mean": 0.56539,
+        "std": 0.00614
+      },
+      "recall": {
+        "mean": 0.35738,
+        "std": 0.01614
+      },
+      "ndcg": {
+        "mean": 0.65326,
+        "std": 0.01605
+      }
+    },
+    "hybride": {
+      "precision": {
+        "mean": 0.51128,
+        "std": 0.0085
+      },
+      "recall": {
+        "mean": 0.30705,
+        "std": 0.02162
+      },
+      "ndcg": {
+        "mean": 0.5846,
+        "std": 0.01884
+      }
+    },
+    "sans_popularite": {
+      "precision": {
+        "mean": 0.27046,
+        "std": 0.00832
+      },
+      "recall": {
+        "mean": 0.12657,
+        "std": 0.008
+      },
+      "ndcg": {
+        "mean": 0.28469,
+        "std": 0.01151
+      }
+    },
+    "sans_cf": {
+      "precision": {
+        "mean": 0.55869,
+        "std": 0.00509
+      },
+      "recall": {
+        "mean": 0.34992,
+        "std": 0.02188
+      },
+      "ndcg": {
+        "mean": 0.65503,
+        "std": 0.02024
+      }
+    },
+    "sans_contenu": {
+      "precision": {
+        "mean": 0.5452,
+        "std": 0.00982
+      },
+      "recall": {
+        "mean": 0.34432,
+        "std": 0.01511
+      },
+      "ndcg": {
+        "mean": 0.63475,
+        "std": 0.01972
+      }
+    },
+    "fedmf_sigma_0.0": {
+      "precision": {
+        "mean": 0.10726,
+        "std": 0.0076
+      },
+      "recall": {
+        "mean": 0.06078,
+        "std": 0.00171
+      },
+      "ndcg": {
+        "mean": 0.11779,
+        "std": 0.00993
+      }
+    },
+    "fedmf_sigma_2.0": {
+      "precision": {
+        "mean": 0.10422,
+        "std": 0.00454
+      },
+      "recall": {
+        "mean": 0.06321,
+        "std": 0.00432
+      },
+      "ndcg": {
+        "mean": 0.10915,
+        "std": 0.00615
+      }
+    },
+    "hybride_mmr": {
+      "precision": {
+        "mean": 0.47904,
+        "std": 0.00865
+      },
+      "recall": {
+        "mean": 0.34596,
+        "std": 0.02147
+      },
+      "ndcg": {
+        "mean": 0.57529,
+        "std": 0.01992
+      }
+    }
+  },
+  "dp_simulation": {
+    "mechanism": "central Gaussian, full participation, clipped per-user gradients",
+    "sigma": 2.0,
+    "clip": 1.0,
+    "rounds": 5,
+    "delta": 1e-05,
+    "epsilon_bound": 6.003231366242558,
+    "scope": "global Q only, add/remove user with fixed public roster and denominator; no privacy guarantee for published evaluation metrics or reproducible seeded simulation"
+  },
+  "limitations": [
+    "offline simulation on one machine",
+    "fixed weights, no validation tuning",
+    "not deployed in student browser",
+    "DP bound assumes fresh private randomness and only release of Q"
+  ]
+}

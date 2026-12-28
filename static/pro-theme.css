@@ -1,0 +1,37 @@
+/* EduRec — interface pédagogique, palette indigo et turquoise */
+:root{--pro-ink:#19243b;--pro-muted:#52647a;--pro-primary:#4940ad;--pro-accent:#167c75;--pro-line:#dce3ed;--pro-bg:#f3f5fa}
+body{background:var(--pro-bg);color:var(--pro-ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:15px}
+body>.topbar,body>header.topbar{background:#222143;border:0;box-shadow:0 2px 12px #20203c20;height:auto;min-height:68px;padding:12px max(20px,calc((100vw - 1120px)/2));position:sticky;top:0;z-index:10}
+.topbar .brand{color:white;font-size:19px}.topbar .brand small{color:#c9c8e8;letter-spacing:.09em}
+.topbar .brandmark{background:#7569e4;color:white}
+.topbar nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.topbar nav a,.topbar nav .adminlink{color:#e5e3ff;font-size:13px;font-weight:600;border:0;padding:9px 12px;border-radius:8px}
+.topbar nav a:hover{background:#ffffff20;color:white}
+.student-home,.library,.admin-main{max-width:1120px}
+.student-welcome,.home-hero{background:linear-gradient(115deg,#252247,#393375 65%,#5147a3);color:white;border-radius:16px;padding:32px;min-height:0}
+.student-welcome h1,.home-hero h1,.student-welcome p,.home-hero p{color:#fff}
+.student-welcome .eyebrow,.home-hero .eyebrow{color:#cbc6ff}
+.home-primary,.home-actions .home-primary{background:#5146c8;color:white;border-radius:8px;text-decoration:none}
+.home-primary:hover,.btn.primary:hover{background:#3e34a7}
+.student-welcome .home-primary{display:inline-block;padding:11px 16px;margin-top:5px}
+.student-block,.panel,.admin-panel,.admin-kpis article,.course-card,.entry-panel{background:#fff;border:1px solid var(--pro-line);border-radius:14px;box-shadow:0 6px 20px #27254b0a}
+.student-block{padding:23px;margin-top:20px}
+.student-block h2,.library h1,.admin-title h1,.entry-panel h1{color:var(--pro-ink);letter-spacing:-.035em}
+.eyebrow{font-size:11px;color:var(--pro-primary);letter-spacing:.12em}
+.student-block p,.library p,.entry-panel small,.admin-title p{color:var(--pro-muted)}
+.home-course-grid a,.student-block .home-course-grid a{background:#f8f8ff;border:1px solid #dddaf3;border-radius:11px;padding:17px;color:var(--pro-ink);text-decoration:none;display:grid;gap:7px}
+.home-course-grid a:hover{background:#efedff;border-color:#9289e7}
+.home-course-grid b{font-size:16px}.home-course-grid span,.home-course-grid strong{font-size:13px;color:var(--pro-muted)}
+.home-course-grid strong{color:var(--pro-accent)}
+.entry-panel{padding:28px;max-width:650px;margin:28px auto}
+.entry-panel h1{font-size:30px;margin:9px 0}
+.entry-panel form{display:grid;gap:14px}.entry-panel form>label{font-weight:600}
+.entry-panel input:not([type=checkbox]),.entry-panel select{width:100%;padding:11px;border:1px solid var(--pro-line);background:#fbfcff;color:var(--pro-ink)}
+.entry-panel fieldset,.reader fieldset{border:1px solid var(--pro-line);border-radius:10px;padding:14px}
+.entry-panel legend{font-weight:650;color:var(--pro-primary)}
+.btn.primary{background:var(--pro-primary);color:white}.btn.outline{color:var(--pro-primary);border-color:#d7d3f6;background:#f4f2ff}
+.admin-title h1{font-size:32px}.admin-panel .eyebrow,.admin-title .eyebrow{color:var(--pro-primary)}
+.admin-kpis article b{color:var(--pro-primary)}.progress i{background:var(--pro-accent)}
+.student-greeting{padding:10px 0;color:var(--pro-muted)}
+.student-footer,.library-note{color:var(--pro-muted)}
+@media(max-width:700px){body>.topbar,body>header.topbar{padding:10px 12px;gap:6px;flex-wrap:wrap}.topbar nav a{font-size:12px;padding:6px 8px}.entry-panel{margin:14px;padding:17px}.student-welcome,.student-block{padding:18px}.topbar .brand small{display:none}}

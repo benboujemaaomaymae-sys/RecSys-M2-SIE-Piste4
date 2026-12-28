@@ -1,0 +1,12 @@
+.student-home{max-width:1120px;padding:26px 24px 35px}
+.student-welcome{background:linear-gradient(115deg,#e2f1e9,#edf5f4);border-radius:16px;padding:34px 30px}
+.student-welcome h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1.5px;margin:10px 0;color:#173b4d}
+.student-welcome p,.student-block p{font-size:15px;line-height:1.55;color:#506a73}
+.student-welcome .home-primary,.student-block .home-secondary{display:inline-block;padding:12px 16px;border-radius:7px;text-decoration:none;font-weight:650}
+.student-block{margin-top:25px;background:white;border:1px solid #dce8e1;border-radius:12px;padding:22px;scroll-margin-top:85px}
+.student-block h2{font-size:24px;margin:7px 0}
+.student-block .home-course-grid{margin-top:14px}
+.student-block .home-course-grid a{background:#f6faf7;min-height:90px}
+.student-block strong{font-size:12px;color:#258b7d}
+.student-footer{margin-top:25px;color:#627980;font-size:12px}
+@media(max-width:700px){.student-home{padding:14px 12px}.student-welcome,.student-block{padding:17px}.student-home .home-course-grid{grid-template-columns:1fr 1fr}.topbar nav{gap:5px}.topbar .brand small{display:none}}

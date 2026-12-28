@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EduRec — tableau administrateur</title><link rel="stylesheet" href="/static/site.css"><link rel="stylesheet" href="/static/course-map.css?v=1"></head>
+<body>
+  <header class="topbar"><a class="brand" href="/"><span class="brandmark">E</span><span>EduRec<small>TABLEAU ADMINISTRATEUR</small></span></a><nav><a href="/">Espace étudiant</a><a class="adminlink" href="/admin">Surveillance locale</a></nav></header>
+  <main class="admin-main"><div class="admin-title"><div><div class="eyebrow">MONITORING · AGRÉGATS</div><h1>État du système</h1><p>Les indicateurs affichés sont agrégés. L’étude facultative conserve des événements pseudonymisés sur le serveur local.</p></div><span class="live-status"><i class="green-dot"></i> ACTUALISÉ TOUTES LES 5 S</span></div>
+    <p><a class="btn primary" href="/static/laboratoire.html">Ouvrir le laboratoire OULAD →</a></p>
+    <section class="admin-panel" id="study-panel">
+      <div class="eyebrow">ÉTUDE TERRAIN · TN / TA</div><h2>Expérience A/B et réentraînement</h2>
+      <p>Groupe A · popularité OULAD. Groupe B · classement hybride avec diversité et signal terrain lorsqu’il est disponible. Affectation aléatoire à la participation.</p>
+      <div id="study-metrics" role="status">Chargement…</div>
+      <button class="btn outline" id="study-etl" type="button">Exécuter l’ETL maintenant</button>
+      <p class="small-note">L’ETL s’exécute aussi toutes les 60 secondes. Le modèle terrain est publié à partir de 20 participations, 150 événements distincts et d’effectifs suffisants par module. Les résultats restent exploratoires.</p>
+    </section>
+    <section class="admin-panel">
+  <div class="eyebrow">CATALOGUE DE DÉMONSTRATION</div><h2>Correspondance cours / OULAD</h2>
+  <p>Les noms de cours sont des associations pédagogiques créées pour EduRec. OULAD ne confirme pas ces intitulés.</p>
+  <table class="course-map-table"><thead><tr><th>Module OULAD</th><th>Cours EduRec</th></tr></thead><tbody id="course-map-rows"></tbody></table>
+</section>
+<section class="admin-panel">
+  <div class="eyebrow">ÉVALUATION CHRONOLOGIQUE</div><h2>Split commun train / validation / test</h2>
+  <p id="calendar-protocol">Chargement des résultats…</p>
+  <div id="calendar-results"></div>
+  <p class="small-note">Les dates de début B/J sont approximées au premier jour du mois. Les résultats concernent les items connus à l’entraînement.</p>
+</section>
+<section class="admin-panel">
+  <div class="eyebrow">RETOURS FACULTATIFS</div><h2>Suivi des distributions</h2>
+  <p id="feedback-drift" role="status">Chargement…</p>
+  <p class="small-note">Comparaison des modules évalués sur 7 jours avec la popularité OULAD. Les retours sont facultatifs et peuvent être biaisés. Cette mesure ne détecte pas une dérive de concept.</p>
+</section>
+<section class="admin-kpis"><article><span>MODÈLE</span><b id="model-version">—</b><small>version déployée</small></article><article><span>RESSOURCES</span><b id="item-count">—</b><small>catalogue OULAD</small></article><article><span>LATENCE SERVEUR P95</span><b id="api-latency">—</b><small>ms · requêtes API observées</small></article><article><span>ÉVÉNEMENTS AGRÉGÉS</span><b id="event-total">—</b><small>sans ID utilisateur / ressource</small></article></section>
+    <section class="admin-panel">
+    <div class="eyebrow">CONFIGURATION DU CLASSEMENT</div><h2>Diversité MMR</h2>
+    <label for="mmr-control">Compromis pertinence / diversité · λ <output id="mmr-value">0.72</output></label>
+    <input id="mmr-control" type="range" min="0" max="1" step="0.01" value="0.72">
+    <p class="small-note">Une valeur élevée favorise la pertinence. Une valeur faible pénalise la répétition. Le réglage s’applique aux classements locaux des étudiants.</p>
+    <label><input id="private-model" type="checkbox" checked> Utiliser le modèle FedAvg bruité simulé</label>
+    <button class="btn primary" id="save-mmr" type="button">Appliquer le réglage</button>
+    <p id="mmr-status" role="status"></p>
+  </section>
+  <section class="admin-panel">
+    <div class="eyebrow">EXPÉRIENCES OULAD</div><h2>Apprentissage fédéré et confidentialité</h2>
+    <div class="wide-metric"><span>Tours fédérés locaux terminés</span><b id="live-fed-round">—</b></div>
+    <div class="wide-metric"><span>Budget théorique des paramètres publiés (ε / δ)</span><b id="live-epsilon">—</b></div>
+    <div class="wide-metric"><span>Contributions en attente</span><b id="live-fed-pending">—</b></div>
+    <div class="wide-metric"><span>FedAvg simulé · exactitude</span><b id="fed-accuracy">—</b></div>
+    <div class="wide-metric"><span>Baseline majoritaire</span><b id="fed-baseline">—</b></div>
+    <div class="wide-metric"><span>Simulation gaussienne au niveau client</span><b id="dp-accuracy">—</b></div>
+    <div class="wide-metric"><span>Borne ε théorique / δ</span><b id="dp-epsilon">—</b></div>
+    <p class="small-note">Clients simulés sur un ordinateur. Le choix du modèle bruité ou sans bruit est configurable ci-dessus. Les résultats publiés à graine fixe ne bénéficient pas d’une garantie de confidentialité.</p>
+    <div class="wide-metric"><span>Divergence JS OULAD train / test</span><b id="drift-reference">—</b></div>
+    <div class="wide-metric"><span>Latence serveur P50 / P95</span><b id="server-latency">—</b></div>
+    <div class="wide-metric"><span>Erreurs HTTP 5xx observées</span><b id="server-errors">—</b></div>
+    <p class="small-note">La divergence est une référence offline. La dérive de concept et les résultats TN/TA nécessitent des observations réelles.</p>
+  </section>
+  <section class="admin-grid"><article class="admin-panel"><div class="panel-head"><div><span class="eyebrow">BENCHMARK OFFLINE OULAD</span><h2>Qualité de classement @10</h2></div><span class="offline-pill" id="sample-size">Split temporel</span></div><div class="metric-table" id="quality-table"></div><p class="small-note">Évaluation sur interactions publiques historiques; ne mesure pas l’apprentissage ni un gain causal TN/TA.</p></article><article class="admin-panel"><div class="panel-head"><div><span class="eyebrow">DIVERSITÉ · COUVERTURE</span><h2>Diversité et couverture</h2></div></div><div class="wide-metric"><span>Couverture hybride / popularité</span><b id="coverage">—</b></div><div class="progress"><i id="coverage-bar"></i></div><div class="wide-metric"><span>Diversité des listes (ILD) / popularité</span><b id="ild">—</b></div><div class="wide-metric"><span>Nouveauté hybride / popularité</span><b id="novelty">—</b></div><div class="wide-metric"><span>Exposition minimale des types / popularité</span><b id="category-parity">—</b></div><div class="wide-metric"><span>Paramètre de diversité λ (évaluation)</span><b id="lambda-mmr">—</b></div><div class="wide-metric"><span>Étude TN / TA</span><b class="pending" id="terrain">En attente</b></div><p class="small-note">Parité par langue/cohorte et métriques métier (complétion, mini-quiz, satisfaction) : non calculables sans données terrain consenties.</p></article><article class="admin-panel"><div class="panel-head"><div><span class="eyebrow">TÉLÉMÉTRIE</span><h2>Compteurs techniques</h2></div></div><div id="event-list" class="event-list"><span>Aucun événement agrégé reçu.</span></div><p class="small-note">Aucun historique brut, pseudonyme, identifiant de ressource ou texte libre n’est enregistré ici.</p></article><article class="admin-panel"><div class="panel-head"><div><span class="eyebrow">SUIVI TECHNIQUE</span><h2>État du système</h2></div></div><div class="check-list"><div><i class="check-ok">✓</i><span>API REST FastAPI locale</span><b>active</b></div><div><i class="check-ok">✓</i><span>Modèle client, historique local</span><b>actif</b></div><div><i class="check-ok">✓</i><span>Feature Store public SQLite</span><b>local</b></div><div><i class="check-wait">!</i><span>État ETL / modèle OULAD</span><b id="etl-status">—</b></div><div><i class="check-wait">!</i><span>Suivi de dérive data / concept</span><b id="drift-status">terrain requis</b></div><div><i class="check-wait">!</i><span>Consentement terrain TN/TA</span><b>à valider</b></div><div><i class="check-wait">!</i><span>A/B test ou bandit</span><b id="ab-status">à lancer</b></div></div><p class="small-note">Prototype local : ajouter authentification admin, HTTPS, contrôle d’accès et revue de conformité avant déploiement institutionnel.</p></article></section>
+    <section class="admin-callout"><b>Pas de données terrain inventées.</b><span>Pour lancer la phase TN/TA, obtenir validation institutionnelle, afficher le consentement, recruter 20–30 étudiants et recueillir au moins 150–250 interactions réelles selon le protocole du sujet.</span></section>
+  </main><footer><a href="/">← Retour à EduRec</a><span>Actualisation automatique · <span id="updated">—</span></span></footer><script src="/static/course-map.js?v=1"></script><script src="/static/course-map-admin.js?v=1"></script><script src="/static/admin.js?v=12"></script>
+<script src="/static/study-admin.js?v=1"></script>
+<script src="/static/quality-monitor.js?v=1"></script></body></html>

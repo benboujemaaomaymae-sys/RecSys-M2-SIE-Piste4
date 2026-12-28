@@ -1,0 +1,4 @@
+.course-map-table{width:100%;border-collapse:collapse;margin-top:14px;text-align:left}
+.course-map-table th,.course-map-table td{padding:10px 12px;border-bottom:1px solid #e0ebe4}
+.course-map-table th{font-size:12px;color:#39796c;background:#f1f7f3}
+.course-map-table td:first-child{font-weight:700;color:#258b7d}

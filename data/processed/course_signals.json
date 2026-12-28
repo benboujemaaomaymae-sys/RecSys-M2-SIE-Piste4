@@ -1,0 +1,132 @@
+{
+  "source": "OULAD item-neighbors agrégés par module, correspondances de cours pédagogiques",
+  "popularity": {
+    "CCC": 0.251756,
+    "DDD": 0.480898,
+    "FFF": 1.0,
+    "BBB": 0.335817,
+    "AAA": 0.071797,
+    "EEE": 0.197264,
+    "GGG": 0.104675
+  },
+  "module_similarity": {
+    "CCC": {
+      "EEE": 0.467795,
+      "FFF": 1.0,
+      "DDD": 0.476133
+    },
+    "DDD": {
+      "FFF": 0.228156,
+      "CCC": 0.14326,
+      "BBB": 1.0
+    },
+    "FFF": {
+      "EEE": 0.173412,
+      "CCC": 0.591386,
+      "DDD": 1.0
+    },
+    "BBB": {
+      "DDD": 1.0
+    },
+    "AAA": {},
+    "EEE": {
+      "CCC": 1.0,
+      "FFF": 0.058213
+    },
+    "GGG": {}
+  },
+  "types": {
+    "CCC": {
+      "url": 0.08,
+      "resource": 0.4075,
+      "subpage": 0.1425,
+      "forumng": 0.04,
+      "oucontent": 0.23,
+      "homepage": 0.005,
+      "quiz": 0.08,
+      "page": 0.01,
+      "oucollaborate": 0.005
+    },
+    "DDD": {
+      "oucontent": 0.026914,
+      "externalquiz": 0.01555,
+      "resource": 0.411483,
+      "subpage": 0.363038,
+      "oucollaborate": 0.008373,
+      "forumng": 0.025718,
+      "glossary": 0.00299,
+      "homepage": 0.002392,
+      "page": 0.000598,
+      "ouwiki": 0.009569,
+      "url": 0.131579,
+      "ouelluminate": 0.001794
+    },
+    "FFF": {
+      "questionnaire": 0.029231,
+      "forumng": 0.010769,
+      "homepage": 0.002051,
+      "glossary": 0.002051,
+      "oucontent": 0.214359,
+      "quiz": 0.022564,
+      "page": 0.044103,
+      "ouwiki": 0.013333,
+      "subpage": 0.108205,
+      "url": 0.267692,
+      "resource": 0.230769,
+      "dualpane": 0.008718,
+      "ouelluminate": 0.007692,
+      "dataplus": 0.010256,
+      "folder": 0.001026,
+      "repeatactivity": 0.002564,
+      "oucollaborate": 0.022564,
+      "htmlactivity": 0.002051
+    },
+    "BBB": {
+      "quiz": 0.016493,
+      "forumng": 0.048611,
+      "glossary": 0.00434,
+      "homepage": 0.003472,
+      "oucontent": 0.06684,
+      "url": 0.043403,
+      "subpage": 0.104167,
+      "resource": 0.700521,
+      "sharedsubpage": 0.002604,
+      "ouelluminate": 0.000868,
+      "oucollaborate": 0.005208,
+      "questionnaire": 0.003472
+    },
+    "AAA": {
+      "resource": 0.460591,
+      "homepage": 0.004926,
+      "forumng": 0.051724,
+      "glossary": 0.009852,
+      "oucontent": 0.334975,
+      "subpage": 0.024631,
+      "url": 0.083744,
+      "dataplus": 0.019704,
+      "oucollaborate": 0.009852
+    },
+    "EEE": {
+      "homepage": 0.009346,
+      "forumng": 0.037383,
+      "oucontent": 0.423676,
+      "ouwiki": 0.021807,
+      "page": 0.034268,
+      "quiz": 0.018692,
+      "resource": 0.311526,
+      "url": 0.056075,
+      "subpage": 0.056075,
+      "oucollaborate": 0.021807,
+      "dualpane": 0.009346
+    },
+    "GGG": {
+      "glossary": 0.008174,
+      "forumng": 0.016349,
+      "homepage": 0.008174,
+      "oucontent": 0.20436,
+      "quiz": 0.070845,
+      "resource": 0.651226,
+      "subpage": 0.040872
+    }
+  }
+}

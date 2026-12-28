@@ -1,0 +1,89 @@
+{
+  "scope": "OULAD train versus holdout, distribution des types, paires",
+  "js_divergence_bits": 0.036668,
+  "threshold_demo": 0.1,
+  "alert": false,
+  "types": {
+    "dataplus": {
+      "train": 0.00268,
+      "test": 0.00444
+    },
+    "dualpane": {
+      "train": 0.00435,
+      "test": 0.00199
+    },
+    "externalquiz": {
+      "train": 0.006,
+      "test": 0.02044
+    },
+    "folder": {
+      "train": 0.0002,
+      "test": 0.0042
+    },
+    "forumng": {
+      "train": 0.04425,
+      "test": 0.08255
+    },
+    "glossary": {
+      "train": 0.0035,
+      "test": 0.00222
+    },
+    "homepage": {
+      "train": 0.00732,
+      "test": 0.04557
+    },
+    "htmlactivity": {
+      "train": 0.00216,
+      "test": 0.00026
+    },
+    "oucollaborate": {
+      "train": 0.00823,
+      "test": 0.01032
+    },
+    "oucontent": {
+      "train": 0.25971,
+      "test": 0.2558
+    },
+    "ouelluminate": {
+      "train": 0.00225,
+      "test": 0.00161
+    },
+    "ouwiki": {
+      "train": 0.01512,
+      "test": 0.00385
+    },
+    "page": {
+      "train": 0.01652,
+      "test": 0.01227
+    },
+    "questionnaire": {
+      "train": 0.01195,
+      "test": 0.00316
+    },
+    "quiz": {
+      "train": 0.04709,
+      "test": 0.06455
+    },
+    "repeatactivity": {
+      "train": 0.0,
+      "test": 0.0
+    },
+    "resource": {
+      "train": 0.25091,
+      "test": 0.19524
+    },
+    "sharedsubpage": {
+      "train": 8e-05,
+      "test": 2e-05
+    },
+    "subpage": {
+      "train": 0.22861,
+      "test": 0.25092
+    },
+    "url": {
+      "train": 0.08906,
+      "test": 0.04061
+    }
+  },
+  "limitation": "Comparaison offline de distribution. Aucune mesure de dérive terrain ou de concept sans labels récents."
+}

@@ -1,0 +1,152 @@
+{
+  "protocol": "global chronological cutoff per module/presentation; shared by all learners; 80th percentile of pair last_day; pairs with last_day after cutoff excluded from train",
+  "split_scope": "global within each course presentation, not per learner",
+  "cutoff_days": {
+    "AAA/2013J": 222,
+    "AAA/2014J": 227,
+    "BBB/2013B": 192,
+    "BBB/2013J": 214,
+    "BBB/2014B": 196,
+    "BBB/2014J": 201,
+    "CCC/2014B": 202,
+    "CCC/2014J": 221,
+    "DDD/2013B": 168,
+    "DDD/2013J": 205,
+    "DDD/2014B": 186,
+    "DDD/2014J": 219,
+    "EEE/2013J": 194,
+    "EEE/2014B": 198,
+    "EEE/2014J": 212,
+    "FFF/2013B": 193,
+    "FFF/2013J": 202,
+    "FFF/2014B": 194,
+    "FFF/2014J": 219,
+    "GGG/2013J": 214,
+    "GGG/2014B": 206,
+    "GGG/2014J": 213
+  },
+  "users_evaluated": 600,
+  "k": 10,
+  "lambda_mmr": 0.72,
+  "hybrid": {
+    "precision": 0.27733,
+    "recall": 0.14064,
+    "ndcg": 0.31965,
+    "hit_rate": 0.82333,
+    "mrr": 0.54558
+  },
+  "experimental_pop_weighted": {
+    "weights": [
+      0.75,
+      0.2,
+      0.05
+    ],
+    "order": [
+      "popularity",
+      "item_cf",
+      "category"
+    ],
+    "mmr": false,
+    "metrics": {
+      "precision": 0.5705,
+      "recall": 0.35615,
+      "ndcg": 0.66336,
+      "hit_rate": 0.98,
+      "mrr": 0.82045
+    },
+    "diversity": {
+      "coverage": 0.18411,
+      "ild_activity_type": 0.7293,
+      "novelty_bits": 10.6897,
+      "category_exposure_parity_ratio": 0.0
+    }
+  },
+  "popularity_baseline": {
+    "precision": 0.60417,
+    "recall": 0.38404,
+    "ndcg": 0.71354,
+    "hit_rate": 0.99167,
+    "mrr": 0.86647
+  },
+  "item_cf_baseline": {
+    "precision": 0.30733,
+    "recall": 0.15723,
+    "ndcg": 0.34226,
+    "hit_rate": 0.775,
+    "mrr": 0.51686
+  },
+  "tfidf_content_baseline": {
+    "precision": 0.1325,
+    "recall": 0.06382,
+    "ndcg": 0.1443,
+    "hit_rate": 0.53167,
+    "mrr": 0.2677
+  },
+  "baselines": {
+    "popularity": {
+      "precision": 0.60417,
+      "recall": 0.38404,
+      "ndcg": 0.71354,
+      "hit_rate": 0.99167,
+      "mrr": 0.86647
+    },
+    "item_cf": {
+      "precision": 0.30733,
+      "recall": 0.15723,
+      "ndcg": 0.34226,
+      "hit_rate": 0.775,
+      "mrr": 0.51686
+    },
+    "tfidf_content": {
+      "precision": 0.1325,
+      "recall": 0.06382,
+      "ndcg": 0.1443,
+      "hit_rate": 0.53167,
+      "mrr": 0.2677
+    }
+  },
+  "hybrid_diversity": {
+    "coverage": 0.33248,
+    "ild_activity_type": 0.5027,
+    "novelty_bits": 12.46528,
+    "category_exposure_parity_ratio": 0.0
+  },
+  "popularity_diversity": {
+    "coverage": 0.17071,
+    "ild_activity_type": 0.75404,
+    "novelty_bits": 10.64403,
+    "category_exposure_parity_ratio": 0.0
+  },
+  "diversity_by_model": {
+    "popularity": {
+      "coverage": 0.17071,
+      "ild_activity_type": 0.75404,
+      "novelty_bits": 10.64403,
+      "category_exposure_parity_ratio": 0.0
+    },
+    "item_cf": {
+      "coverage": 0.25128,
+      "ild_activity_type": 0.67107,
+      "novelty_bits": 11.46167,
+      "category_exposure_parity_ratio": 0.0
+    },
+    "tfidf_content": {
+      "coverage": 0.22001,
+      "ild_activity_type": 0.04578,
+      "novelty_bits": 15.50691,
+      "category_exposure_parity_ratio": 0.0
+    },
+    "hybrid_mmr": {
+      "coverage": 0.33248,
+      "ild_activity_type": 0.5027,
+      "novelty_bits": 12.46528,
+      "category_exposure_parity_ratio": 0.0
+    }
+  },
+  "coverage": 0.33248,
+  "ild_activity_type": 0.5027,
+  "novelty_bits": 12.46528,
+  "category_exposure_parity_ratio": 0.0,
+  "latency_p95_ms": 23.618,
+  "note": "Benchmark offline OULAD; aucune donnée TN/TA ni résultat pédagogique n’est revendiqué."
+}

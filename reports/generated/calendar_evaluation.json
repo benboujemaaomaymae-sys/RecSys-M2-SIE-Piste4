@@ -1,0 +1,70 @@
+{
+  "protocol": "chronologie commune sur last_day et dates de début approximées B=1 février, J=1 octobre",
+  "train_before": "2014-03-01",
+  "validation_before": "2014-04-01",
+  "train_pairs": 815580,
+  "validation_pairs": 103860,
+  "test_pairs": 1041056,
+  "validation_users": 100,
+  "test_users": 300,
+  "candidate_items": 3801,
+  "weights_pop_cf_content": [
+    0.5,
+    0.35,
+    0.15
+  ],
+  "validation_ndcg": {
+    "(0.5, 0.35, 0.15)": 0.083693,
+    "(0.7, 0.2, 0.1)": 0.020094,
+    "(0.8, 0.1, 0.1)": 0.01158
+  },
+  "mmr_lambda": 0.72,
+  "metrics": {
+    "popularite": {
+      "precision": 0.014333,
+      "recall": 0.003481,
+      "ndcg": 0.017074,
+      "hit_rate": 0.083333,
+      "mrr": 0.045306,
+      "coverage": 0.006051
+    },
+    "item_cf": {
+      "precision": 0.248333,
+      "recall": 0.103692,
+      "ndcg": 0.254163,
+      "hit_rate": 0.74,
+      "mrr": 0.400955,
+      "coverage": 0.149697
+    },
+    "tfidf": {
+      "precision": 0.153667,
+      "recall": 0.063568,
+      "ndcg": 0.157455,
+      "hit_rate": 0.536667,
+      "mrr": 0.270479,
+      "coverage": 0.128124
+    },
+    "hybride": {
+      "precision": 0.191667,
+      "recall": 0.064374,
+      "ndcg": 0.215982,
+      "hit_rate": 0.653333,
+      "mrr": 0.40673,
+      "coverage": 0.097606
+    },
+    "hybride_mmr": {
+      "precision": 0.116667,
+      "recall": 0.036766,
+      "ndcg": 0.145817,
+      "hit_rate": 0.553333,
+      "mrr": 0.36387,
+      "coverage": 0.077611
+    }
+  },
+  "limitations": [
+    "dates de début approximées au premier jour du mois",
+    "paires agrégées affectées selon last_day",
+    "uniquement items présents dans train et utilisateurs avec historique train",
+    "pas de résultat terrain"
+  ]
+}

@@ -1,0 +1,149 @@
+const lessons = [
+  {title:'Machine Learning', intro:'Découvrir comment un modèle apprend à partir de données.',
+   sections:[['Principe','Un modèle apprend une relation entre des exemples et une cible. En apprentissage supervisé, les exemples comportent des étiquettes.'],
+   ['Exemple','Pour prédire le prix d’un logement, on peut utiliser sa surface comme variable et son prix comme cible. On ajuste le modèle sur les données d’entraînement.'],
+   ['Évaluation','Gardez des exemples de test séparés. Une erreur faible sur le train et élevée sur le test peut indiquer un surapprentissage.']]},
+  {title:'Java', intro:'Les bases des variables, méthodes et classes en Java.',
+   sections:[['Variables','Une variable possède un type. Par exemple, int age = 20; déclare un entier.'],
+   ['Méthodes','Une méthode regroupe des instructions réutilisables. int doubler(int n) { return 2 * n; } renvoie le double de n.'],
+   ['Classes','Une classe décrit des données et des comportements. Une classe Livre peut contenir un titre et une méthode afficherTitre.']]},
+  {title:'Python', intro:'Manipuler des données simples avec Python.',
+   sections:[['Listes','Une liste contient des éléments ordonnés. notes = [12, 15, 17] crée une liste de trois notes.'],
+   ['Boucles','Une boucle for parcourt les éléments. Par exemple, for note in notes: permet de traiter chaque note.'],
+   ['Fonctions','Une fonction définie avec def peut recevoir des valeurs et renvoyer un résultat avec return.']]},
+  {title:'Bases de données', intro:'Comprendre les tables et les requêtes relationnelles.',
+   sections:[['Tables','Une table organise les données en lignes et colonnes. Une table Livre peut avoir un identifiant et un titre.'],
+   ['Relations','Une clé primaire identifie une ligne. Une clé étrangère permet de relier deux tables.'],
+   ['Lecture','SELECT titre FROM Livre permet de lire les titres de la table Livre.']]}
+];
+const el = id => document.getElementById(id);
+const key = 'edurec.reader.name';
+function showSession(name) {
+  el('entry').hidden = !!name;
+  el('library').hidden = !name;
+  el('welcome').textContent = name ? 'Bienvenue, ' + name : '';
+  el('reader').hidden = true;
+  el('course-grid').hidden = false;
+}
+function readCourse(index) {
+  const course = lessons[index];
+  el('course-title').textContent = course.title;
+  el('lesson').replaceChildren();
+  course.sections.forEach(([title, body]) => {
+    const h = document.createElement('h3'), p = document.createElement('p');
+    h.textContent = title; p.textContent = body; el('lesson').append(h,p);
+  });
+  lessonQuiz(index);
+  el('course-grid').hidden = true; el('reader').hidden = false;
+  el('reader').scrollIntoView({behavior:'smooth'});
+}
+lessons.forEach((course,index) => {
+  const card = document.createElement('article'); card.className = 'course-card';
+  const title = document.createElement('h2'), intro = document.createElement('p'), button = document.createElement('button');
+  title.textContent = course.title; intro.textContent = course.intro;
+  button.className = 'btn primary'; button.textContent = 'Lire le cours';
+  button.addEventListener('click', () => readCourse(index));
+  card.append(title,intro,button); el('course-grid').append(card);
+});
+el('entry-form').addEventListener('submit', event => {
+  event.preventDefault(); const name = el('display-name').value.trim();
+  if (!name) return;
+  localStorage.setItem(key,name); showSession(name);
+});
+el('leave').addEventListener('click', () => {localStorage.removeItem(key); el('display-name').value=''; showSession(null);});
+el('back').addEventListener('click', () => {el('reader').hidden=true; el('course-grid').hidden=false;});
+showSession(localStorage.getItem(key));
+
+const requested = new URLSearchParams(location.search).get('cours');
+const courseSlugs = ['machine-learning','java','python','bases-de-donnees'];
+function openRequested() {
+  const index = courseSlugs.indexOf(requested);
+  if (index >= 0 && localStorage.getItem(key)) readCourse(index);
+}
+el('entry-form').addEventListener('submit', openRequested);
+openRequested();
+
+const activities = {
+  quiz: [
+    ['En apprentissage supervisé, les exemples ont-ils une cible ?', ['Oui','Non'], 0],
+    ['Quel mot déclare une classe en Java ?', ['class','for','return'], 0],
+    ['Quelle structure Python contient des éléments ordonnés ?', ['Une liste','Un entier'], 0]
+  ],
+  survey: [
+    ['Quel cours souhaitez-vous approfondir ?', ['Machine Learning','Java','Python','Bases de données']],
+    ['Comment trouvez-vous les leçons ?', ['Claires','À approfondir','Difficiles']],
+    ['Souhaitez-vous davantage de quiz ?', ['Oui','Non']]
+  ]
+};
+function openActivity(kind) {
+  el('reader').hidden = true;
+  el('activity').hidden = false;
+  el('activity-title').textContent = kind === 'quiz' ? 'Quiz de connaissances' : 'Questionnaire de satisfaction';
+  const form = el('activity-form');
+  form.replaceChildren(); el('activity-result').textContent = '';
+  activities[kind].forEach(([question, options], i) => {
+    const field = document.createElement('fieldset'), legend = document.createElement('legend');
+    legend.textContent = question; field.append(legend);
+    options.forEach((option,j) => {
+      const label = document.createElement('label'), input = document.createElement('input');
+      input.type='radio'; input.name='q'+i; input.value=j; input.required=true;
+      label.append(input,document.createTextNode(' '+option)); field.append(label);
+    });
+    form.append(field);
+  });
+  const submit = document.createElement('button'); submit.className='btn primary'; submit.textContent='Valider'; form.append(submit);
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (kind === 'quiz') {
+      const data = new FormData(form);
+      const score = activities.quiz.filter((q,i) => Number(data.get('q'+i)) === q[2]).length;
+      el('activity-result').textContent = 'Score : '+score+' / '+activities.quiz.length;
+    } else {
+      el('activity-result').textContent = 'Réponses affichées uniquement dans cette session. Merci.';
+    }
+  };
+  el('activity').scrollIntoView({behavior:'smooth'});
+}
+el('open-quiz').onclick = () => openActivity('quiz');
+el('open-survey').onclick = () => openActivity('survey');
+el('close-activity').onclick = () => {el('activity').hidden = true;};
+
+const courseQuizzes = [
+  [['Quel apprentissage utilise des exemples étiquetés ?', ['Supervisé','Non supervisé'],0],['Quel jeu sert à mesurer la généralisation ?', ['Test','Entraînement seul'],0]],
+  [['Quel mot déclare une classe ?', ['class','for'],0],['Que renvoie return ?', ['Une valeur à l’appelant','Une boucle'],0]],
+  [['Quel type contient des éléments ordonnés ?', ['Liste','Entier'],0],['Quel mot parcourt une liste ?', ['for','def'],0]],
+  [['Quelle clé identifie une ligne ?', ['Clé primaire','Clé étrangère'],0],['Quelle commande lit les lignes ?', ['SELECT','DELETE'],0]]
+];
+function lessonQuiz(index) {
+  const box = document.createElement('section');
+  box.className = 'lesson-quiz';
+  const heading = document.createElement('h3'); heading.textContent = 'Quiz du cours';
+  const form = document.createElement('form'), result = document.createElement('div');
+  result.setAttribute('role','status');
+  courseQuizzes[index].forEach(([question, options], n) => {
+    const field = document.createElement('fieldset'), legend = document.createElement('legend');
+    legend.textContent = question; field.append(legend);
+    options.forEach((option,j) => {
+      const label = document.createElement('label'), input = document.createElement('input');
+      input.type='radio'; input.name='q'+n; input.value=j; input.required=true;
+      label.append(input,document.createTextNode(' '+option)); field.append(label);
+    });
+    form.append(field);
+  });
+  const submit = document.createElement('button'); submit.className='btn primary'; submit.textContent='Corriger mon quiz';
+  form.append(submit);
+  form.onsubmit = event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const score = courseQuizzes[index].filter((q,n) => Number(data.get('q'+n)) === q[2]).length;
+    result.replaceChildren();
+    const text = document.createElement('p');
+    text.textContent = 'Score : '+score+' / '+courseQuizzes[index].length;
+    const next = score < courseQuizzes[index].length ? index : (index+1)%lessons.length;
+    const suggestion = document.createElement('button'); suggestion.type='button'; suggestion.className='btn outline';
+    suggestion.textContent = (next === index ? 'Revoir : ' : 'Cours suivant : ')+lessons[next].title;
+    suggestion.onclick = () => readCourse(next);
+    result.append(text,suggestion);
+  };
+  box.append(heading,form,result); el('lesson').append(box);
+}

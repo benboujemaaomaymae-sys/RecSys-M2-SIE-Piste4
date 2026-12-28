@@ -1,0 +1,16 @@
+
+.home-hero{min-height:215px;padding:30px 5%;background:#e5f1eb}
+.home-hero:after{opacity:.5;pointer-events:none}
+.home-hero h1{font-size:clamp(28px,4vw,42px);margin:10px 0}
+.home-hero p{font-size:15px;max-width:560px}
+.home-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;z-index:1}
+.home-actions a{padding:11px 16px;border-radius:7px;text-decoration:none;font-weight:650}
+.home-primary{background:#258b7d;color:white}.home-secondary{background:white;color:#246b60;border:1px solid #c4dcd1}
+.home-library{margin:25px 0 30px}.home-library h2,.home-section-label h2{margin:6px 0 12px;font-size:23px}
+.home-course-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-course-grid a{display:grid;gap:7px;padding:18px;border:1px solid #dbe7e1;background:white;border-radius:10px;text-decoration:none;color:#19384e}
+.home-course-grid a:hover{border-color:#258b7d;background:#f1f8f4}
+.home-course-grid b{font-size:16px}.home-course-grid span,.home-section-label p{color:#607780;font-size:13px;line-height:1.5}
+.home-section-label{border-top:1px solid #dbe7e1;padding-top:22px;margin-bottom:16px}
+.privacy-strip{margin-bottom:22px}.consent-copy p,.check,.section-title p,.engine-head p{font-size:13px}
+@media(max-width:700px){.home-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar nav>a:not(.adminlink){display:inline;font-size:10px}.topbar nav{gap:7px}.home-hero{min-height:0;padding:22px}}

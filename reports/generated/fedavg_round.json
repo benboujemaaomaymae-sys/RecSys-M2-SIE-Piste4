@@ -1,0 +1,47 @@
+{
+  "method": "FedAvg simulé, classification du prochain type d'activité",
+  "clients": 8,
+  "users_sampled": 2400,
+  "local_epochs": 3,
+  "rounds": 5,
+  "train_examples": 139567,
+  "heldout_examples": 36648,
+  "baseline_majority_accuracy": 0.23215,
+  "fedavg_accuracy": 0.47241,
+  "results": {
+    "fedavg": {
+      "accuracy_by_round": [
+        0.46024,
+        0.45831,
+        0.45912,
+        0.46485,
+        0.47241
+      ],
+      "accuracy": 0.47241
+    },
+    "gaussian_client_dp": {
+      "accuracy_by_round": [
+        0.18525,
+        0.30403,
+        0.3404,
+        0.3347,
+        0.37246
+      ],
+      "accuracy": 0.37246
+    }
+  },
+  "dp": {
+    "unit": "client simulé",
+    "clip_l2": 1.0,
+    "sigma": 2.0,
+    "delta": 1e-05,
+    "epsilon_upper_bound": 6.003,
+    "assumptions": "slots fixes, ajout/retrait d'un client remplacé par zéro, participation complète, bruit gaussien frais",
+    "warning": "Simulation à graine publique, métriques non protégées. Aucune garantie de confidentialité pour les fichiers publiés."
+  },
+  "limitations": [
+    "simulation sur un ordinateur, aucun appareil TN/TA",
+    "modèles avec et sans bruit exportés pour la démonstration locale",
+    "découpage par séquence pour cette simulation uniquement"
+  ]
+}

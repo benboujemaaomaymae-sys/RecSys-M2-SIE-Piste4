@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduRec — Espace étudiant</title><link rel="stylesheet" href="/static/site.css"><link rel="stylesheet" href="/static/home.css"><link rel="stylesheet" href="/static/student-home.css"><link rel="stylesheet" href="/static/student-entry.css?v=5"></head>
+<body><header class="topbar"><a class="brand" href="/"><span class="brandmark">E</span><span>EduRec<small>ESPACE ÉTUDIANT</small></span></a>
+<nav><a href="#recommandations">Pour vous</a><a href="#catalogue">Cours</a><a class="adminlink" href="/admin">Admin ↗</a></nav></header>
+<section id="student-login" class="entry-panel" hidden>
+  <div class="eyebrow">EDUREC · RECONNEXION</div>
+  <h1>Se reconnecter</h1>
+  <p>Entrez le nom utilisé pour votre profil sur cet appareil.</p>
+  <form id="student-login-form">
+    <label>Nom affiché <input id="login-name" required maxlength="40" autocomplete="off" placeholder="Votre nom"></label>
+    <p id="login-error" role="alert"></p>
+    <button class="home-primary" type="submit">Entrer dans mon espace →</button>
+  </form>
+  <p>Pas encore de profil ? <a href="/?inscription=1">Créer mon profil</a></p>
+  <small>Cette session locale ne vérifie pas votre identité.</small>
+</section>
+<section id="student-entry" class="entry-panel">
+  <div class="eyebrow">EDUREC · PROFIL ÉTUDIANT</div><h1>Bienvenue dans votre espace</h1>
+  <p>Choisissez vos cours pour personnaliser les suggestions.</p>
+  <p><a class="home-primary" href="/?connexion=1">S’identifier</a></p>
+  
+  <form id="student-entry-form">
+    <label>Nom affiché <input id="student-display" maxlength="40" required placeholder="Votre prénom" aria-describedby="name-status"></label><p id="name-status" role="status"></p>
+    <label>Cohorte <select id="student-cohort" required><option value="">Choisir une cohorte</option><option>TN</option><option>TA</option></select></label>
+    <fieldset><legend>Quels cours souhaitez-vous explorer ? Choisissez 3 à 5 cours.</legend><div id="subject-options"></div></fieldset>
+    <p>Information sur la confidentialité · Loi 09-08</p>
+    <small>Votre profil reste dans ce navigateur. Le partage de notes pseudonymisées est facultatif et fait l’objet d’un accord séparé. Vous pouvez effacer le profil à tout moment. Cette démonstration ne vérifie pas votre identité ni votre appartenance à une cohorte.</small>
+    <label><input id="student-consent" type="checkbox" required> J’accepte la conservation locale de mon profil pour personnaliser mes suggestions.</label>
+    <p id="entry-error" role="alert"></p><button class="home-primary" type="submit">Continuer vers mon espace →</button>
+  </form>
+</section>
+
+<main class="student-home" hidden><div class="student-greeting"><b id="student-name"></b><div class="student-actions"><button id="leave-student" type="button">Quitter</button><button id="erase-student" type="button">Effacer mon profil</button></div></div>
+<section class="student-welcome"><div class="eyebrow">VOTRE ESPACE D’APPRENTISSAGE</div><h1>Apprenez à votre rythme.</h1>
+<p>Explorez les cours proposés à partir du modèle de recommandation.</p>
+<a class="home-primary" href="/static/courses.html">Entrer dans la bibliothèque →</a></section>
+<section class="student-block" id="recommandations"><div class="eyebrow">PARCOURS PERSONNEL</div><h2>Recommandé pour vous</h2>
+<p>Suggestions de cours de démonstration. Les correspondances avec les modules OULAD sont indicatives.</p><p id="ranking-mode" role="status"></p>
+<div id="course-suggestions" class="home-course-grid"></div></section>
+<section class="student-block" id="catalogue"><div class="eyebrow">CATALOGUE</div><h2>Explorer les cours</h2>
+<div class="home-course-grid" id="course-catalog-grid"></div></section>
+<section class="student-block" id="field-study">
+  <div class="eyebrow">ÉTUDE FACULTATIVE</div><h2>Participer à l’étude TN / TA</h2>
+  <p>Avec votre accord, EduRec enregistre sous un identifiant aléatoire votre cohorte déclarée, les cours proposés, ouverts ou terminés, vos scores de quiz et vos réponses de satisfaction. Ces données servent à comparer deux classements et à entraîner un modèle agrégé.</p>
+  <p>Le nom affiché reste local. La participation est facultative. Vous pouvez retirer votre accord et supprimer vos données individuelles à tout moment. Les résultats déjà consultés ne peuvent pas être annulés.</p>
+  <label id="study-agreement"><input type="checkbox" id="study-consent"> J’accepte de participer à cette étude et au traitement décrit ci-dessus.</label>
+  <button type="button" id="study-enroll" class="home-primary">Participer à l’étude</button>
+  <button type="button" id="study-withdraw" hidden>Retirer mon accord et mes données terrain</button>
+  <p id="study-status" role="status"></p>
+</section>
+
+
+
+<footer class="student-footer">EduRec · Votre profil reste dans votre navigateur.</footer>
+</main><script src="/static/course-map.js?v=1"></script><script src="/static/study-client.js?v=1"></script><script src="/static/study-home.js?v=1"></script><script src="/static/course-options.js?v=2"></script><script src="/static/student-entry.js?v=11"></script><script src="/static/ranking.js?v=2"></script><script src="/static/alternatives.js?v=3"></script><script src="/static/course-suggestions.js?v=12"></script></body></html>
