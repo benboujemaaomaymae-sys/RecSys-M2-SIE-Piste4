@@ -72,16 +72,18 @@ function readCourse(index, guided = false) {
   const link = document.createElement('a');
   link.href = official[index][1]; link.textContent = 'Ouvrir le cours complet : '+official[index][0];
   link.target = '_blank'; link.rel = 'noopener noreferrer'; link.className = 'official-course';
-  el('lesson').append(link);
   const complete = document.createElement('button');
-  complete.className = 'btn primary';
+  complete.className = 'btn course-complete';
   complete.textContent = 'Marquer ce cours terminé';
   complete.onclick = () => {
     window.EduStudy?.event('complete', courseMap[index].module);
-    complete.textContent = 'Cours marqué terminé';
+    complete.textContent = '✓ Cours terminé';
     complete.disabled = true;
   };
-  el('lesson').append(complete);
+  const actions = document.createElement('div');
+  actions.className = 'lesson-actions';
+  actions.append(link,complete);
+  el('lesson').append(actions);
   attachActivities(index, guided);
   attachRating(index, course.title);
   const alternative = document.createElement('button');
