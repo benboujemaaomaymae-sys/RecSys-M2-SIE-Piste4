@@ -35,6 +35,12 @@ for name in files:
 home = (root / "static/index.html").read_text(encoding="utf-8-sig")
 home = home.replace("Votre profil reste dans votre navigateur.",
                     "Version statique · profil et notes conservés dans ce navigateur.")
+start = home.find('<fieldset id="study-fieldset">')
+if start >= 0:
+    end = home.find('</fieldset>', start)
+    if end < 0:
+        raise RuntimeError("Bloc de consentement facultatif mal formé.")
+    home = home[:start] + home[end + len('</fieldset>'):]
 (out / "index.html").write_text(home, encoding="utf-8")
 shutil.copy2(root / "data/processed/course_signals.json", data / "course_signals.json")
 (data / "ranking-settings.json").write_text(
@@ -62,3 +68,4 @@ Cette version statique ne collecte pas d’étude terrain et ne réentraîne pas
 <table><thead><tr><th>Modèle</th><th>nDCG</th></tr></thead><tbody>""" +
     "".join(rows) + """</tbody></table></section></main></body></html>""", encoding="utf-8")
 print("Version statique prête dans dist/")
+
