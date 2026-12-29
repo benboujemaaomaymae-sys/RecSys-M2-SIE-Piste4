@@ -39,7 +39,7 @@ const key = 'edurec.reader.name';
 function showSession(name) {
   el('entry').hidden = !!name;
   el('library').hidden = !name;
-  el('welcome').textContent = name ? 'Bienvenue, ' + name : '';
+  el('welcome').textContent = name ? 'Bienvenue dans votre bibliothèque' : '';
   el('reader').hidden = true;
   el('course-grid').hidden = false;
 }
