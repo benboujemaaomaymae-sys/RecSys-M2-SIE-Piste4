@@ -37,3 +37,11 @@ window.EduStudy = (() => {
   }).catch(()=>{});
   return {participation,enroll,withdraw,event,getModel:()=>model};
 })();
+
+// Hide the optional study when the server has not enabled it.
+fetch('/api/study/availability').then(r => r.ok ? r.json() : null).then(status => {
+  if (status?.enabled === false) {
+    const fieldset = document.getElementById('study-fieldset');
+    if (fieldset) fieldset.hidden = true;
+  }
+}).catch(() => {});
