@@ -5,7 +5,7 @@ const form = document.getElementById('student-entry-form');
 function showStudent(profile) {
   gate.hidden = !!profile;
   home.hidden = !profile;
-  document.getElementById('student-name').textContent = profile ? 'Bonjour, '+profile.name : '';
+  document.getElementById('student-name').textContent = profile ? 'Bonjour, étudiant' : '';
 }
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(entryKey)); } catch {}
@@ -14,7 +14,8 @@ const signedOutKey = 'edurec.student.signedOut';
 const login = document.getElementById('student-login');
 const loginForm = document.getElementById('student-login-form');
 const params = new URLSearchParams(location.search);
-const migrating = !!saved && params.get('inscription') !== '1' && (saved.subjects.length < 3 || saved.subjects.length > 5);
+const legacy = !!saved && saved.identifierType !== 'cne';
+const migrating = !!saved && params.get('inscription') !== '1' && (legacy || saved.subjects.length < 3 || saved.subjects.length > 5);
 function refreshSession() {
   const signedOut = localStorage.getItem(signedOutKey) === '1';
   const registration = params.get('inscription') === '1';
@@ -29,11 +30,11 @@ function refreshSession() {
 refreshSession();
 if (migrating) {
   const name = document.getElementById('student-display');
-  name.value = saved.name; name.readOnly = true;
+  name.value = legacy ? '' : saved.name; name.readOnly = !legacy;
   document.getElementById('student-cohort').value = saved.cohort;
   document.getElementById('student-consent').checked = true;
   form.querySelectorAll('input[name="subject"]').forEach(input => input.checked = saved.subjects.includes(input.value));
-  document.getElementById('entry-error').textContent = 'Complétez votre profil avec 3 à 5 cours.';
+  document.getElementById('entry-error').textContent = legacy ? 'Renseignez votre CNE pour mettre à jour votre profil.' : 'Complétez votre profil avec 3 à 5 cours.';
 }
 form.addEventListener('change', event => {
   if (!event.target.matches('input[name="subject"]')) return;
@@ -73,7 +74,7 @@ form.addEventListener('submit', async event => {
   const consent = document.getElementById('student-consent').checked;
   const studyConsent = document.getElementById('study-consent')?.checked === true;
   if (!name || !cohort || subjects.length < 3 || subjects.length > 5 || !consent) {
-    document.getElementById('entry-error').textContent = 'Renseignez votre nom, votre cohorte, 3 à 5 cours et votre accord local.';
+    document.getElementById('entry-error').textContent = 'Renseignez votre CNE, votre cohorte, 3 à 5 cours et votre accord local.';
     return;
   }
   if (saved && !migrating && saved.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase()) {
@@ -84,7 +85,7 @@ form.addEventListener('submit', async event => {
     error.replaceChildren(document.createTextNode('Ce profil existe déjà sur cet appareil.'), link);
     return;
   }
-  if (saved && saved.name.trim().toLocaleLowerCase() !== name.toLocaleLowerCase()) {
+  if (saved && !legacy && saved.name.trim().toLocaleLowerCase() !== name.toLocaleLowerCase()) {
     if (!confirm('Un profil existe déjà sur cet appareil. Le remplacer effacera ses données locales. Continuer ?')) return;
     try { await window.EduStudy?.withdraw(); }
     catch { document.getElementById('entry-error').textContent = 'Retrait terrain non confirmé. Réessayez.'; return; }
@@ -97,7 +98,7 @@ form.addEventListener('submit', async event => {
       keys.forEach(key => storage.removeItem(key));
     }
   }
-  const profile = {name,cohort,subjects,consent};
+  const profile = {name,identifierType:'cne',cohort,subjects,consent};
   localStorage.setItem(entryKey,JSON.stringify(profile));
   localStorage.removeItem(signedOutKey);
   if (studyConsent) {
