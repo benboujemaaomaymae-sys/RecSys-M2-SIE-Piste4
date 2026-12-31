@@ -160,10 +160,21 @@ class FieldStudy:
                     continue
                 try:
                     from scipy.stats import ttest_ind
-                    result = ttest_ind(a,b,equal_var=False)
+                    # Report the contrast in the same direction as the UI: B - A.
+                    result = ttest_ind(b, a, equal_var=False)
                     p = float(result.pvalue)
-                    comparisons[metric] = {"difference_B_minus_A": sum(b)/len(b)-sum(a)/len(a),
-                                           "welch_p": p if math.isfinite(p) else None}
+                    mean_a, mean_b = sum(a)/len(a), sum(b)/len(b)
+                    var_a = sum((x-mean_a)**2 for x in a)/(len(a)-1)
+                    var_b = sum((x-mean_b)**2 for x in b)/(len(b)-1)
+                    pooled_sd = math.sqrt(((len(a)-1)*var_a+(len(b)-1)*var_b)/(len(a)+len(b)-2))
+                    cohen_d = (mean_b-mean_a)/pooled_sd if pooled_sd > 0 else None
+                    comparisons[metric] = {
+                        "n_a": len(a), "n_b": len(b), "mean_a": mean_a, "mean_b": mean_b,
+                        "difference_B_minus_A": mean_b-mean_a,
+                        "welch_t_B_minus_A": float(result.statistic) if math.isfinite(float(result.statistic)) else None,
+                        "welch_p": p if math.isfinite(p) else None,
+                        "cohen_d_B_minus_A": cohen_d if cohen_d is None or math.isfinite(cohen_d) else None,
+                    }
                 except ImportError:
                     comparisons[metric] = None
             from datetime import timedelta

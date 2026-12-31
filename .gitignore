@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+tmp/
+.env
+*.zip
+data/student*.csv
+data/vle.csv
+data/processed/interactions.csv
+data/processed/*.sqlite3
+data/*.db

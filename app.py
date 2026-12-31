@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import time
 import asyncio
-import os
 from contextlib import suppress
 from collections import deque
 from pathlib import Path
@@ -32,7 +31,10 @@ EVALUATION_FILE = ROOT / "reports" / "generated" / "evaluation.json"
 app = FastAPI(title="EduRec — recommandation éducative privée", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:8000", "http://localhost:8000"],
+    allow_origins=[
+        "http://127.0.0.1:8000", "http://localhost:8000",
+        "http://127.0.0.1:8001", "http://localhost:8001",
+    ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
@@ -60,7 +62,6 @@ STORE = FeatureStore(DATA / "feature_store.sqlite3", CATALOG_FILE)
 FEDERATED = FederatedService(DATA)
 FEEDBACK = FeedbackService(DATA / "feature_store.sqlite3", DATA / "course_signals.json")
 STUDY = FieldStudy(DATA / "field_study.sqlite3")
-STUDY_ENABLED = os.environ.get("EDUREC_STUDY_ENABLED", "0") == "1"
 
 
 async def study_etl_loop():
@@ -97,15 +98,8 @@ class StudyEvent(BaseModel):
     score: float | None = Field(default=None, ge=0, le=1)
 
 
-@app.get("/api/study/availability")
-def study_availability():
-    return {"enabled": STUDY_ENABLED}
-
-
 @app.post("/api/study/enroll")
 def study_enroll(payload: StudyEnrollment):
-    if not STUDY_ENABLED:
-        raise HTTPException(status_code=503, detail="Étude terrain indisponible sur cette instance.")
     return STUDY.enroll(payload.cohort)
 
 

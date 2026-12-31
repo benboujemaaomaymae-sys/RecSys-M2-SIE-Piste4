@@ -68,4 +68,3 @@ Cette version statique ne collecte pas d’étude terrain et ne réentraîne pas
 <table><thead><tr><th>Modèle</th><th>nDCG</th></tr></thead><tbody>""" +
     "".join(rows) + """</tbody></table></section></main></body></html>""", encoding="utf-8")
 print("Version statique prête dans dist/")
-

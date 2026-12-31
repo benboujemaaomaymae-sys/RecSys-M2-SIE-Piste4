@@ -1,0 +1,804 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>EduRec — Rapport complet</title><style>@page{size:A4;margin:16mm 15mm 17mm}*{box-sizing:border-box}body{font-family:Arial,"Segoe UI",sans-serif;color:#1c3446;font-size:9pt;line-height:1.43}h1{color:#123b58;font-size:22pt;margin:0 0 12pt}h2{color:#167e77;font-size:14pt;margin:20pt 0 8pt;break-after:avoid}h3{color:#1d4b65;font-size:11pt;margin:13pt 0 5pt;break-after:avoid}p{margin:5pt 0 7pt}blockquote{border-left:3px solid #248e82;background:#eef6f4;margin:8pt 0;padding:7pt 10pt;color:#425b66}table{border-collapse:collapse;width:100%;margin:8pt 0 11pt;font-size:7.6pt;break-inside:avoid}th{background:#eaf4f1;color:#167e77;text-align:left}th,td{border-bottom:1px solid #d6e3df;padding:4.5pt 5pt;vertical-align:top}tr{break-inside:avoid}code{font-family:Consolas,monospace;font-size:7.7pt;background:#f1f4f4;padding:1pt 2pt}pre{background:#f2f5f5;padding:8pt;white-space:pre-wrap;font-size:7.5pt;line-height:1.3}img{max-width:100%;height:auto}figure{text-align:center;margin:10pt auto;break-inside:avoid}figure img{max-height:155mm}figcaption{color:#667d84;font-size:7.5pt;margin-top:3pt}li{margin:2.5pt 0}strong{color:#174d59}</style></head><body><h1>EduRec — Rapport complet d’évolution et d’évaluation</h1>
+<p><strong>Master 2 — Systèmes Intelligents pour l’Éducation (M2 SIE)</strong><br>
+<strong>Établissement :</strong> Université Moulay Ismaïl — École Normale Supérieure de Meknès<br>
+<strong>Module :</strong> Technologie Blockchain et Systèmes de Recommandation<br>
+<strong>Élément :</strong> Systèmes de Recommandation pour l’Éducation<br>
+<strong>Piste :</strong> Piste 4 — vie privée par conception<br>
+<strong>Réalisé par :</strong> Omayma Ben Boujemaa et Btisam Oujid<br>
+<strong>Encadrant :</strong> Pr. Abdelaaziz Hessane<br>
+<strong>Année universitaire :</strong> 2026–2027 · <strong>Groupe :</strong> 4<br>
+<strong>Version de travail :</strong> 31 décembre 2026</p>
+<blockquote>
+<p>Ce document rassemble l’évolution du projet jusqu’aux fichiers présents dans le dépôt à cette date. Les résultats d’un notebook, du benchmark OULAD et de l’étude en ligne sont séparés, car ils ne proviennent pas du même jeu de données ni du même protocole. Les chiffres issus du site étudiant sont des instantanés et changent avec les nouvelles participations, les événements ou les retraits.</p>
+</blockquote>
+<h2>Résumé</h2>
+<p>EduRec est un prototype web qui recommande des ressources d’apprentissage à partir du jeu public OULAD. Le modèle public calcule des similarités entre ressources avec un filtrage collaboratif item-based. Les préférences et l’historique utilisés pour personnaliser les suggestions sont gardés dans le navigateur. Le classement combine le voisinage item-item, l’affinité avec le type de ressource et la popularité, puis applique un reranking MMR contrôlé par λ.</p>
+<p>Le travail a suivi plusieurs étapes : compréhension du sujet et du gabarit, préparation des interactions OULAD, construction du moteur, évaluation hors ligne, exploration des hyperparamètres, réalisation des interfaces étudiant et administrateur, mise en place d’une étude A/B facultative TN/TA, puis séparation explicite des résultats en ligne, des expériences OULAD et de la simulation fédérée. Cinq notebooks couvrent les données et baselines, la simulation fédérée, l’ablation, la comparaison OULAD/terrain et l’entraînement du modèle.</p>
+<p>Les tests ne désignent pas un unique « meilleur modèle » dans tous les contextes. Sur le holdout par apprenant du notebook d’entraînement, Item-CF a le meilleur nDCG@10 parmi quatre méthodes (0,7493 sur 584 profils). Dans une évaluation chronologique globale distincte, Item-CF atteint aussi le meilleur nDCG@10 (0,2542 sur 300 profils). Le benchmark complémentaire à trois graines donne toutefois la meilleure moyenne nDCG à la popularité (0,7066). Ces nombres ne sont pas contradictoires : les coupes temporelles, les candidats et les échantillons diffèrent. Pour K, le test descriptif favorise K=5 en nDCG, tandis que K=20 récupère davantage de cibles; K=10 reste un compromis et la valeur utilisée dans les tableaux @10.</p>
+<p>Le sweep notebook de <code>TOP_NEIGHBORS</code> et λ préfère 8 voisins et λ=1 sur 30 profils de validation. Ce résultat est exploratoire : λ=1 supprime la pénalité de diversité du MMR et l’échantillon est petit. Le réglage de l’interface reste modifiable. Une courbe SVD montre un minimum de RMSE validation à 32 facteurs, suivi d’une légère remontée à 48; c’est un signal modéré de surajustement du SVD, pas un diagnostic du moteur Item-CF.</p>
+<p>L’étude TN/TA attribue chaque inscription consentie au groupe A (popularité) ou B (hybride/MMR et signal terrain disponible). Les réponses en ligne ne réentraînent pas automatiquement les benchmarks OULAD. Le panneau d’administration distingue étude de terrain, benchmark hors ligne, simulation FedAvg et télémétrie technique. Les résultats terrain restent descriptifs et ne suffisent pas à établir un effet pédagogique ou causal.</p>
+<h2>1. Point de départ, demande et objectifs</h2>
+<h3>1.1 Compréhension du sujet</h3>
+<p>Le travail a été orienté vers un prototype de recommandation éducative, l’évaluation de méthodes de classement et la protection des données des apprenants. La Piste 4 met l’accent sur la vie privée par conception. Les principes retenus sont donc : profil personnel côté navigateur, consentement explicite, collecte terrain facultative et minimisée, séparation des données publiques OULAD et des observations TN/TA, et présentation des limites des expériences.</p>
+<p>Le rapport et l’interface doivent rendre lisibles quatre choses : quelle méthode recommande, quelles données la méthode utilise, comment les résultats ont été évalués, et ce qui peut ou ne peut pas être conclu à partir des chiffres.</p>
+<h3>1.2 Objectifs techniques</h3>
+<ol>
+<li>Préparer des interactions historiques publiques et reproductibles à partir d’OULAD.</li>
+<li>Construire un moteur de recommandation capable de classer des ressources non vues.</li>
+<li>Comparer des baselines et des variantes avec un protocole de séparation clair.</li>
+<li>Explorer K, le nombre de voisins, λ et le rang SVD afin de justifier les valeurs.</li>
+<li>Réaliser une interface étudiant, un parcours d’inscription et une page de surveillance.</li>
+<li>Recueillir séparément des indicateurs TN/TA après consentement explicite.</li>
+<li>Expliquer les notebooks et distinguer les mesures hors ligne des mesures en ligne.</li>
+</ol>
+<h3>1.3 Étendue et limites de la démonstration</h3>
+<p>EduRec est un prototype. Les identifiants et types OULAD sont affichés comme ressources de démonstration; les CSV ne donnent pas les titres pédagogiques ni les liens vers les contenus d’un LMS. Les associations entre les cours affichés dans la bibliothèque et les codes de modules OULAD sont des correspondances pédagogiques locales, pas des correspondances attestées par OULAD. Le prototype ne prouve pas une amélioration des apprentissages.</p>
+<h2>2. Parcours de réalisation</h2>
+<table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Travail réalisé</th>
+<th>Résultat / décision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Cadrage</td>
+<td>Lecture du sujet, du gabarit de rapport et du contexte de la Piste 4</td>
+<td>Recommandation éducative avec attention portée à la vie privée et à la reproductibilité</td>
+</tr>
+<tr>
+<td>2. Données</td>
+<td>Inspection des tables OULAD, choix des journaux <code>studentVle.csv</code> et du catalogue <code>vle.csv</code></td>
+<td>Interactions implicites apprenant-ressource agrégées</td>
+</tr>
+<tr>
+<td>3. Préparation</td>
+<td>Retrait des clics non positifs, agrégation, transformation logarithmique, pseudonymisation</td>
+<td>Matrice creuse de travail sans noms ni caractéristiques démographiques</td>
+</tr>
+<tr>
+<td>4. Méthodes</td>
+<td>Baselines Popularité, Item-CF, TF-IDF et SVD; combinaison hybride et MMR</td>
+<td>Plusieurs méthodes mesurées sur des cibles comparables dans chaque protocole</td>
+</tr>
+<tr>
+<td>5. Validation</td>
+<td>Split temporel, K=5/10/20, sweep des voisins et de λ, courbe SVD train/validation</td>
+<td>Choix discutés avec les compromis et les limites d’échantillon</td>
+</tr>
+<tr>
+<td>6. Interface étudiant</td>
+<td>Profil local, cohorte déclarée, choix de cours, recommandations, activités et retours</td>
+<td>Personnalisation locale et consentements distincts</td>
+</tr>
+<tr>
+<td>7. Étude TN/TA</td>
+<td>Consentement facultatif, inscription pseudonymisée, allocation A/B persistante et événements</td>
+<td>Mesures de terrain séparées du benchmark public</td>
+</tr>
+<tr>
+<td>8. Administration</td>
+<td>Tableau réorganisé autour de la source et du rôle de chaque mesure</td>
+<td>Séparation de l’étude, de l’évaluation OULAD, de FedAvg et de la télémétrie</td>
+</tr>
+<tr>
+<td>9. Documentation</td>
+<td>Explications des notebooks, du protocole, des tests et des limites</td>
+<td>Rapport et fichiers de reproduction dans <code>reports/</code>, <code>docs/</code> et <code>notebooks/</code></td>
+</tr>
+</tbody>
+</table>
+<h2>3. Données OULAD et préparation</h2>
+<h3>3.1 Source et dimensions</h3>
+<p>OULAD est un jeu historique public décrivant des cours, des ressources VLE et des traces d’activité d’apprenants. Les sources de travail du dépôt sont <code>data/studentVle.csv</code> et <code>data/vle.csv</code>. Les données sont des clics observés : un clic est un signal implicite d’exposition ou d’activité, pas une preuve de compréhension, d’utilité ou de satisfaction.</p>
+<p>Les sorties des scripts et notebooks du dépôt indiquent environ <strong>10,66 millions de lignes de journal brut</strong>, ramenées à <strong>1 960 496 paires apprenant-ressource agrégées</strong>, <strong>26 074 profils pseudonymisés</strong> et <strong>6 268 ressources actives</strong>. Les évaluations chronologiques utilisent un sous-ensemble de <strong>3 801 ressources candidates</strong> présentes au train dans ce protocole précis.</p>
+<h3>3.2 Prétraitement</h3>
+<p>Le pipeline lit le journal par blocs, convertit les clics, garde les clics positifs, puis agrège les observations au niveau de la paire apprenant-ressource. Les clics sont transformés par <code>log(1 + clics)</code> afin de réduire le poids des répétitions très élevées. Les identifiants apprenant sont remplacés dans le jeu de travail par des clés pseudonymisées calculées avec un sel en mémoire. Le modèle exporté pour le navigateur ne contient pas de clé apprenant.</p>
+<p>Les attributs démographiques de <code>studentInfo.csv</code> ne sont pas inclus dans les caractéristiques du moteur. La pseudonymisation n’est pas présentée comme une anonymisation garantie : elle réduit les identifiants directement lisibles dans le jeu de travail, mais il faut toujours contrôler l’accès et les usages.</p>
+<h3>3.3 Schéma de préparation</h3>
+<figure><img src="figures/pipeline_donnees.png" alt="Schéma EduRec"><figcaption>Schéma de synthèse EduRec</figcaption></figure>
+<h3>3.4 Artefacts produits</h3>
+<p>Les principaux fichiers sont <code>data/processed/interactions.csv</code>, <code>items.csv</code>, <code>ondevice_catalog.json</code>, <code>item_neighbors.json</code>, <code>feature_store.sqlite3</code> et <code>recommendation_settings.json</code>. Le catalogue courant contient 6 268 ressources. L’artefact <code>item_neighbors.json</code> présent dans le dépôt a 6 268 clés et exactement 8 voisins positifs par ressource (50 144 liens au total). La version embarquée est <code>oulad-item-cosine-v1</code>.</p>
+<h2>4. Méthodes de recommandation</h2>
+<h3>4.1 Baselines et modèles comparés</h3>
+<table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Signal utilisé</th>
+<th>Rôle dans le projet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Popularité</td>
+<td>Nombre ou poids total d’interactions dans le train</td>
+<td>Baseline simple et mode général sans profil personnalisé</td>
+</tr>
+<tr>
+<td>Item-CF</td>
+<td>Similarité cosinus entre vecteurs de ressources construits à partir des profils d’interaction</td>
+<td>Baseline collaborative item-based et voisinage de l’application</td>
+</tr>
+<tr>
+<td>TF-IDF contenu</td>
+<td>Texte dérivé de métadonnées publiques, notamment module, type et présentation</td>
+<td>Baseline de contenu, limitée par les métadonnées disponibles</td>
+</tr>
+<tr>
+<td>SVD</td>
+<td>Facteurs latents de la matrice creuse apprenant-ressource</td>
+<td>Méthode comparée hors ligne, pas le moteur Item-CF de l’interface</td>
+</tr>
+<tr>
+<td>Hybride</td>
+<td>Popularité, Item-CF et affinité de type</td>
+<td>Combine plusieurs signaux dans le mode personnalisé</td>
+</tr>
+<tr>
+<td>Hybride + MMR</td>
+<td>Hybride suivi d’un reclassement pertinence/diversité</td>
+<td>Variante visant à limiter les listes répétitives</td>
+</tr>
+</tbody>
+</table>
+<p>Le terme <strong>Item-CF</strong> signifie filtrage collaboratif fondé sur les items/ressources. Il estime la proximité entre deux ressources à partir de profils qui ont interagi avec elles. Cela ne veut pas dire que deux étudiants ont le même intérêt exact : le moteur utilise des cooccurrences agrégées pour estimer une similarité, puis le navigateur applique ces voisins à l’historique local.</p>
+<h3>4.1.1 Régularisation L2 vue en cours : présence dans le code</h3>
+<p>La fonction de coût présentée en cours est une régularisation pour un modèle de factorisation qui apprend des vecteurs utilisateur <code>p_u</code> et item <code>q_i</code> :</p>
+<pre><code class="language-text">L = Σ(u,i)∈Ω (r_ui − p_uᵀ q_i)²
+    + λ_L2 (||p_u||² + ||q_i||²)
+</code></pre>
+<p><strong>Cette pénalité L2 n’est pas implémentée explicitement dans le modèle principal actuel.</strong> Le moteur livré calcule une similarité cosinus Item-CF entre ressources; il n’apprend pas ces facteurs utilisateur et item. La formule ne s’ajoute donc pas directement au calcul de cosine similarity.</p>
+<p>Le notebook compare aussi une SVD de rang fixé avec <code>scipy.sparse.linalg.svds(..., k=32)</code>. Cette SVD tronquée n’optimise pas dans le code la fonction ci-dessus avec un coefficient <code>λ_L2</code>; elle fournit une approximation de rang faible. La simulation <code>fed_sim</code> écrête la norme du gradient par client avant d’ajouter éventuellement du bruit, mais cet <strong>écrêtage L2</strong> sert à borner une mise à jour dans l’expérience de confidentialité différentielle. Ce n’est pas la pénalité L2 de la fonction de coût.</p>
+<p>Il existe donc deux paramètres qui portent une lettre similaire mais ont des rôles distincts : <strong><code>λ_L2</code></strong> pénaliserait la taille des facteurs pendant l’apprentissage d’une factorisation; <strong><code>λ_MMR</code></strong> règle après coup le compromis pertinence/diversité du classement. Le curseur admin et le <code>LAMBDA=0.72</code> des cellules de recommandation désignent <code>λ_MMR</code>, pas la régularisation L2.</p>
+<p>Pour le modèle Item-CF actuel, il n’est pas nécessaire d’ajouter cette pénalité : elle ne correspond pas à son calcul. Si l’équipe veut présenter la régularisation du cours dans une expérience de factorisation, il faut ajouter un modèle distinct de factorisation régularisée, tester <code>λ_L2</code> sur la validation (avec plusieurs valeurs, idéalement espacées sur une échelle logarithmique), puis comparer ce modèle à la SVD actuelle sur le même split. Le test final reste réservé à la confirmation; aucune valeur de <code>λ_L2</code> ne peut être annoncée comme « meilleure » avant ce sweep.</p>
+<h3>4.2 Calcul des voisins Item-CF</h3>
+<p>Le code construit une matrice apprenant-ressource creuse. Il applique <code>log(1 + clics)</code>, transpose la matrice afin de représenter chaque ressource par ses apprenants, normalise les vecteurs et calcule la similarité cosinus entre les ressources. Seuls les voisins positifs les plus proches sont exportés. Dans le navigateur, les ressources déjà vues ou masquées sont retirées des candidates.</p>
+<h3>4.3 Score hybride et MMR</h3>
+<p>Dans le notebook d’entraînement, le score de pertinence est calculé à partir de trois composantes normalisées :</p>
+<pre><code class="language-text">score = 0,66 × Item-CF + 0,22 × affinité de type + 0,12 × popularité
+MMR   = λ × pertinence − (1 − λ) × similarité redondante
+</code></pre>
+<p>Quand λ est élevé, le classement conserve plus fortement la pertinence initiale. Quand λ est faible, le coût de répétition pèse davantage et les recommandations sont plus diversifiées. À λ=1, la pénalité de redondance est nulle. Le réglage de l’interface est sauvegardé dans <code>data/processed/recommendation_settings.json</code>.</p>
+<h3>4.4 Switching dans le parcours étudiant</h3>
+<p>Le mode sans historique personnalisé s’appuie sur la popularité et les choix d’initialisation. Après consentement au profil local et utilisation du parcours, les suggestions personnalisées peuvent mobiliser l’historique local et les signaux hybrides. Le profil et l’historique de recommandation restent dans le navigateur. Dans l’étude A/B, A désigne la popularité et B le classement hybride testé; l’attribution est faite à l’inscription et reste stable pour cette participation.</p>
+<h3>4.5 Top-K</h3>
+<p>K est le nombre de recommandations retournées. K n’est pas une méthode d’apprentissage; il change la longueur de la liste et donc la façon dont Precision, Recall et nDCG sont calculés. L’évaluation du projet rapporte souvent @10 afin de garder un indicateur commun. Le notebook teste aussi K=5 et K=20 pour rendre le compromis visible.</p>
+<h2>5. Organisation des notebooks</h2>
+<table>
+<thead>
+<tr>
+<th>Notebook</th>
+<th>Question traitée</th>
+<th>Sortie ou usage principal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>notebooks/01_eda_baselines.ipynb</code></td>
+<td>Quelles sont les dimensions et distributions des interactions OULAD? Comment les baselines se comportent-elles?</td>
+<td>EDA et synthèse de méthodes de référence</td>
+</tr>
+<tr>
+<td><code>notebooks/02_federated_hybrid.ipynb</code></td>
+<td>Que donne une simulation de factorisation fédérée avec écrêtage et bruit?</td>
+<td>Mise à jour FedAvg pédagogique; 64 clients simulés dans le notebook et borne conditionnelle ε</td>
+</tr>
+<tr>
+<td><code>notebooks/03_evaluation_ablation.ipynb</code></td>
+<td>Quels signaux portent l’hybride et comment les résultats changent-ils sur plusieurs graines?</td>
+<td>Comparaison multi-seeds et ablation popularité/CF/contenu</td>
+</tr>
+<tr>
+<td><code>notebooks/04_comparaison_oulad_terrain.ipynb</code></td>
+<td>Comment lire côte à côte le benchmark public et le résumé TN/TA?</td>
+<td>Résultats OULAD conservés et résumé agrégé récupéré de l’API à l’exécution</td>
+</tr>
+<tr>
+<td><code>notebooks/entrainement_modele.ipynb</code></td>
+<td>Comment préparer, comparer, régler et exporter le modèle?</td>
+<td>Split, Item-CF, Popularité/SVD/Hybride, K, sweep de voisins/λ, courbe SVD, export</td>
+</tr>
+</tbody>
+</table>
+<p>Le notebook 04 ne transforme pas les événements TN/TA en données OULAD et ne recalcule pas le benchmark à chaque interaction. Il affiche deux sources séparées. Le notebook d’entraînement effectue le calcul OULAD hors ligne; il ne peut pas automatiquement voir la base distante du site étudiant.</p>
+<h2>6. Protocoles d’évaluation</h2>
+<h3>6.1 Mesures</h3>
+<table>
+<thead>
+<tr>
+<th>Mesure</th>
+<th>Lecture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Precision@K</td>
+<td>Part des K places de la liste correspondant à une cible pertinente</td>
+</tr>
+<tr>
+<td>Recall@K</td>
+<td>Part des ressources cibles retrouvées dans les K premières</td>
+</tr>
+<tr>
+<td>nDCG@K</td>
+<td>Qualité du classement, avec plus de poids aux bonnes ressources placées tôt</td>
+</tr>
+<tr>
+<td>Hit Rate@K</td>
+<td>Part des profils ayant au moins une cible dans la liste</td>
+</tr>
+<tr>
+<td>MRR@K</td>
+<td>Inverse du rang de la première cible pertinente</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td>Fraction du catalogue candidat exposée au moins une fois</td>
+</tr>
+<tr>
+<td>ILD</td>
+<td>Diversité intra-liste, ici principalement fondée sur le type d’activité</td>
+</tr>
+<tr>
+<td>Nouveauté</td>
+<td>Auto-information moyenne des recommandations par rapport à la popularité</td>
+</tr>
+<tr>
+<td>RMSE</td>
+<td>Erreur quadratique moyenne sur la valeur transformée des clics pour le diagnostic SVD</td>
+</tr>
+<tr>
+<td>p Welch</td>
+<td>Probabilité sous l’hypothèse nulle d’une différence moyenne compatible avec l’échantillon; ce n’est pas la probabilité que l’hypothèse nulle soit vraie</td>
+</tr>
+</tbody>
+</table>
+<p>Les résultats de clics mesurent la capacité à retrouver des interactions futures ou retenues dans OULAD, pas la réussite scolaire. Les p-values de l’étude TN/TA comparent des réponses entre petits groupes; elles n’enlèvent pas le biais d’auto-sélection, les différences de cohorte, les abandons ou les limites de l’allocation.</p>
+<h3>6.2 Deux protocoles OULAD à ne pas fusionner</h3>
+<p><strong>Protocole chronologique commun</strong> (<code>scripts/evaluate_calendar.py</code>) : les dates de départ B/J sont approximées, les périodes sont séparées avant le 1er mars 2014, pendant mars et à partir du 1er avril. Les poids sont choisis sur une validation de 100 profils, puis les méthodes sont comparées sur 300 profils test. Le fichier généré indique 815 580 paires train, 103 860 validation et 1 041 056 test; 3 801 candidats communs. Ce protocole rend l’ordre temporel global visible, mais les dates de départ B/J restent approximatives.</p>
+<p><strong>Protocole par apprenant du notebook</strong> : les interactions les plus récentes de chaque apprenant sont réservées à l’évaluation. Les méthodes du tableau utilisent les mêmes 584 profils, mêmes candidates et mêmes cibles. C’est une comparaison interne équitable, mais ce n’est pas le split chronologique commun précédent.</p>
+<p><strong>Benchmark complémentaire</strong> (<code>reports/generated/evaluation.json</code>) : seuil global au 80e percentile de <code>last_day</code> par module-présentation, 600 profils et mesures de diversité. C’est encore un protocole distinct. Ses scores ne doivent pas être mélangés aux deux premiers tableaux.</p>
+<h2>7. Résultats et essais de valeur</h2>
+<h3>7.1 Comparaison sur le split chronologique commun</h3>
+<p>Le jeu de validation a comparé les poids popularité/CF/contenu <code>(0,50; 0,35; 0,15)</code>, <code>(0,70; 0,20; 0,10)</code> et <code>(0,80; 0,10; 0,10)</code>. La première combinaison a gagné la validation nDCG du protocole (<code>0,083693</code>, contre <code>0,020094</code> et <code>0,011580</code>). MMR est ensuite évalué à λ=0,72.</p>
+<table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th style="text-align:right">Precision@10</th>
+<th style="text-align:right">Recall@10</th>
+<th style="text-align:right">nDCG@10</th>
+<th style="text-align:right">Hit Rate@10</th>
+<th style="text-align:right">MRR@10</th>
+<th style="text-align:right">Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Popularité</td>
+<td style="text-align:right">0,0143</td>
+<td style="text-align:right">0,0035</td>
+<td style="text-align:right">0,0171</td>
+<td style="text-align:right">0,0833</td>
+<td style="text-align:right">0,0453</td>
+<td style="text-align:right">0,0061</td>
+</tr>
+<tr>
+<td>Item-CF</td>
+<td style="text-align:right"><strong>0,2483</strong></td>
+<td style="text-align:right"><strong>0,1037</strong></td>
+<td style="text-align:right"><strong>0,2542</strong></td>
+<td style="text-align:right"><strong>0,7400</strong></td>
+<td style="text-align:right">0,4010</td>
+<td style="text-align:right"><strong>0,1497</strong></td>
+</tr>
+<tr>
+<td>TF-IDF contenu</td>
+<td style="text-align:right">0,1537</td>
+<td style="text-align:right">0,0636</td>
+<td style="text-align:right">0,1575</td>
+<td style="text-align:right">0,5367</td>
+<td style="text-align:right">0,2705</td>
+<td style="text-align:right">0,1281</td>
+</tr>
+<tr>
+<td>Hybride pondéré</td>
+<td style="text-align:right">0,1917</td>
+<td style="text-align:right">0,0644</td>
+<td style="text-align:right">0,2160</td>
+<td style="text-align:right">0,6533</td>
+<td style="text-align:right"><strong>0,4067</strong></td>
+<td style="text-align:right">0,0976</td>
+</tr>
+<tr>
+<td>Hybride + MMR</td>
+<td style="text-align:right">0,1167</td>
+<td style="text-align:right">0,0368</td>
+<td style="text-align:right">0,1458</td>
+<td style="text-align:right">0,5533</td>
+<td style="text-align:right">0,3639</td>
+<td style="text-align:right">0,0776</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lecture :</strong> Item-CF est le meilleur en nDCG@10 et couverture sur ce protocole. L’hybride pondéré a un MRR légèrement supérieur à Item-CF, mais une précision, un rappel et un nDCG plus faibles. Le MMR réduit la répétition selon l’objectif de diversité, mais ici il abaisse les mesures de pertinence; il ne faut donc pas prétendre qu’il améliore toutes les dimensions. Les faibles scores absolus du tableau reflètent aussi le cadre des candidats et la séparation temporelle.</p>
+<h3>7.2 Comparaison des quatre méthodes dans le notebook</h3>
+<p>Résultat courant enregistré dans <code>entrainement_modele.ipynb</code> : 584 profils test, mêmes cibles et candidates, K=10. SVD utilise 32 facteurs dans cette comparaison.</p>
+<table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th style="text-align:right">Precision@10</th>
+<th style="text-align:right">Recall@10</th>
+<th style="text-align:right">nDCG@10</th>
+<th style="text-align:right">Hit Rate@10</th>
+<th style="text-align:right">MRR@10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Popularité</td>
+<td style="text-align:right">0,5851</td>
+<td style="text-align:right">0,4635</td>
+<td style="text-align:right">0,7249</td>
+<td style="text-align:right">0,9538</td>
+<td style="text-align:right">0,9387</td>
+</tr>
+<tr>
+<td><strong>Item-CF</strong></td>
+<td style="text-align:right"><strong>0,6074</strong></td>
+<td style="text-align:right"><strong>0,4975</strong></td>
+<td style="text-align:right"><strong>0,7493</strong></td>
+<td style="text-align:right"><strong>0,9640</strong></td>
+<td style="text-align:right">0,9268</td>
+</tr>
+<tr>
+<td>SVD</td>
+<td style="text-align:right">0,6024</td>
+<td style="text-align:right">0,4789</td>
+<td style="text-align:right">0,7344</td>
+<td style="text-align:right">0,9538</td>
+<td style="text-align:right">0,9346</td>
+</tr>
+<tr>
+<td>Hybride + MMR</td>
+<td style="text-align:right">0,5216</td>
+<td style="text-align:right">0,3948</td>
+<td style="text-align:right">0,5979</td>
+<td style="text-align:right">0,9332</td>
+<td style="text-align:right">0,7994</td>
+</tr>
+</tbody>
+</table>
+<p>Sur ce holdout, Item-CF obtient le meilleur nDCG et rappel. La popularité obtient le meilleur MRR, donc sa première cible pertinente est souvent bien placée même si sa couverture de toutes les cibles est moins forte. Cette table ne prouve pas une supériorité statistique : elle donne les moyennes d’un split, sans intervalle de confiance ni test apparié entre méthodes.</p>
+<h3>7.3 Test K=5, 10 et 20</h3>
+<p>Le tableau résume nDCG pour les quatre méthodes. K=5 donne le score nDCG maximal de ce tableau; K=20 augmente le nombre de possibilités de retrouver les cibles, mais chaque liste est plus longue.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">K</th>
+<th style="text-align:right">Popularité nDCG</th>
+<th style="text-align:right">Item-CF nDCG</th>
+<th style="text-align:right">SVD nDCG</th>
+<th style="text-align:right">Hybride + MMR nDCG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0,7887</td>
+<td style="text-align:right"><strong>0,7979</strong></td>
+<td style="text-align:right">0,7856</td>
+<td style="text-align:right"><strong>0,6035</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0,7249</td>
+<td style="text-align:right">0,7493</td>
+<td style="text-align:right">0,7344</td>
+<td style="text-align:right">0,5979</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0,7217</td>
+<td style="text-align:right">0,7483</td>
+<td style="text-align:right">0,7321</td>
+<td style="text-align:right">0,6002</td>
+</tr>
+</tbody>
+</table>
+<p>Pour Item-CF, la précision passe de 0,7336 à K=5 à 0,6074 à K=10 et 0,4565 à K=20. Le rappel augmente en sens inverse : 0,3382, 0,4975, puis 0,6728. K=5 convient si l’on privilégie une petite liste très précise; K=20 si l’on cherche plus de rappel; K=10 est un compromis de présentation et le format @10 retenu dans plusieurs tableaux du projet. Ces valeurs viennent d’un seul holdout descriptif. Pour une sélection scientifique, il faudrait arrêter K avec une validation séparée puis confirmer le résultat sur un test réservé.</p>
+<p><img src="figures/compromis_k_item_cf.png" alt="Compromis Item-CF selon K"></p>
+<h3>7.4 Sweep de TOP_NEIGHBORS et de λ</h3>
+<p>Le notebook teste les neuf couples du produit <code>TOP_NEIGHBORS ∈ {8, 24, 48}</code> et <code>λ ∈ {0; 0,72; 1}</code>. Le classement est choisi d’après nDCG@10 sur 30 profils de validation; les profils restants (554 dans l’exécution enregistrée) servent de contrôle.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Voisins</th>
+<th style="text-align:right">λ=0</th>
+<th style="text-align:right">λ=0,72</th>
+<th style="text-align:right">λ=1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0,1768</td>
+<td style="text-align:right">0,5458</td>
+<td style="text-align:right"><strong>0,6878</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">0,1509</td>
+<td style="text-align:right">0,5557</td>
+<td style="text-align:right">0,6828</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">0,1181</td>
+<td style="text-align:right">0,5888</td>
+<td style="text-align:right">0,6113</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Choix du sweep : 8 voisins, λ=1.</strong> Le contrôle final enregistré est <code>n=554</code>, nDCG@10=<code>0,7163</code>. La validation moyenne est <code>0,6878</code>, donc le score du groupe réservé est plus élevé dans cette exécution; on n’observe pas un écart validation-test typique d’un surajustement à ce split. Mais la validation est seulement de 30 personnes et la variabilité est importante. Ce résultat doit rester un candidat à re-tester, pas une garantie de généralisation.</p>
+<p>Le choix λ=1 privilégie intégralement le score de pertinence dans la formule MMR et annule le terme de diversité. Il est donc contradictoire de le présenter comme « meilleur » si l’objectif prioritaire est de diversifier. Le réglage final dépend du critère à défendre : pertinence, diversité, ou compromis. TOP_NEIGHBORS est le nombre de voisins examinés par ressource d’historique, pas le nombre de recommandations retournées.</p>
+<p><img src="figures/sweep_voisins_lambda.png" alt="Résultat du sweep des voisins et de λ"></p>
+<p>Le contrôle du budget d’évaluation <code>MAX_USERS</code> sur les 30 profils a donné :</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Profils évalués</th>
+<th style="text-align:right">nDCG@10 moyen</th>
+<th style="text-align:right">Écart-type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0,6077</td>
+<td style="text-align:right">0,3316</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0,6268</td>
+<td style="text-align:right">0,3051</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">0,6878</td>
+<td style="text-align:right">0,2698</td>
+</tr>
+</tbody>
+</table>
+<p>La moyenne bouge et l’écart-type reste élevé : dix ou vingt personnes donnent des estimations instables. <code>MAX_USERS=600</code> dans les scripts borne la charge d’évaluation; ce n’est ni un poids appris ni une propriété algorithmique. L’exécution notebook n’a que 584 profils de test éligibles, donc elle ne peut pas en évaluer 600.</p>
+<h3>7.5 Courbe Training/Validation du SVD et surajustement</h3>
+<p>Le graphique demandé dans le notebook compare le RMSE train et validation selon le nombre de facteurs latents. Il porte sur la SVD. Item-CF ne s’entraîne pas par epochs; cette courbe ne diagnostique donc pas le moteur Item-CF.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Facteurs SVD</th>
+<th style="text-align:right">RMSE Training</th>
+<th style="text-align:right">RMSE Validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">1,4643</td>
+<td style="text-align:right">2,0455</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">1,1151</td>
+<td style="text-align:right">1,7791</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">0,9049</td>
+<td style="text-align:right">1,6964</td>
+</tr>
+<tr>
+<td style="text-align:right"><strong>32</strong></td>
+<td style="text-align:right"><strong>0,8566</strong></td>
+<td style="text-align:right"><strong>1,6746</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right"><strong>0,8085</strong></td>
+<td style="text-align:right">1,6856</td>
+</tr>
+</tbody>
+</table>
+<p>À 48 facteurs, l’erreur train continue de baisser tandis que la validation remonte de 1,6746 à 1,6856. C’est un <strong>signal léger</strong> de surajustement après 32 facteurs dans cette expérience. Le meilleur point de validation affiché est 32. La différence est petite et les RMSE sont calculés sur des échantillons/protocoles définis dans le notebook; il faudrait répéter avec plusieurs graines et évaluer sur un test séparé pour conclure plus fermement. La SVD est une comparaison hors ligne et n’est pas le modèle item-item exporté pour le site.</p>
+<p><img src="figures/courbe_svd_train_validation.png" alt="Courbes Training et Validation de la SVD"></p>
+<h3>7.6 Comparaison complémentaire sur trois graines</h3>
+<p>Le fichier <code>reports/generated/extended_experiments.json</code> agrège trois graines avec environ 197 à 200 profils retenus par graine. Il utilise un autre protocole OULAD au seuil 80e percentile par module-présentation. nDCG moyen ± écart-type :</p>
+<table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th style="text-align:right">nDCG@10 moyen ± écart-type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Popularité</td>
+<td style="text-align:right"><strong>0,70661 ± 0,01816</strong></td>
+</tr>
+<tr>
+<td>SVD</td>
+<td style="text-align:right">0,65326 ± 0,01605</td>
+</tr>
+<tr>
+<td>Hybride</td>
+<td style="text-align:right">0,58460 ± 0,01884</td>
+</tr>
+<tr>
+<td>Hybride + MMR</td>
+<td style="text-align:right">0,57529 ± 0,01992</td>
+</tr>
+<tr>
+<td>Item-CF</td>
+<td style="text-align:right">0,33593 ± 0,00695</td>
+</tr>
+</tbody>
+</table>
+<p>Cette expérience classe la popularité en tête, contrairement aux deux comparaisons précédentes. Ce n’est pas une raison de fusionner ou de choisir opportunément des lignes : les protocoles, échantillons, candidats et pondérations diffèrent. La conclusion sérieuse est que le classement des méthodes dépend du split et qu’un protocole cible unique doit être annoncé avant l’évaluation finale. Les écarts-types sur trois graines montrent la variation observée entre ces exécutions, pas un intervalle de confiance complet pour toutes les populations.</p>
+<h3>7.7 Résultats complémentaires de diversité</h3>
+<p>Dans <code>evaluation.json</code> (600 profils, autre split), la popularité atteint nDCG=0,71354, coverage=0,17071, ILD=0,75404 et nouveauté=10,644 bits. L’hybride + MMR atteint nDCG=0,31965, coverage=0,33248, ILD=0,50270 et nouveauté=12,465 bits. Dans ce fichier, la variante expérimentale à forte pondération de popularité sans MMR atteint nDCG=0,66336. Cette expérience illustre un compromis : l’hybride + MMR élargit le catalogue exposé et augmente la nouveauté, mais ses indicateurs de pertinence sont inférieurs à la popularité. Une exposition minimale de type de 0 indique qu’au moins un type n’est pas exposé; ce n’est pas une mesure de parité entre cohortes TN/TA.</p>
+<h3>7.8 Simulation FedAvg</h3>
+<p>FedAvg est une expérience distincte sur OULAD, exécutée localement. <code>fedavg_round.json</code> enregistre 8 clients simulés, 2 400 profils échantillonnés, 5 tours, 139 567 exemples train et 36 648 exemples retenus. L’exactitude FedAvg sans bruit reportée est 0,47241 contre 0,23215 pour la baseline majoritaire. La variante avec bruit gaussien donne 0,37246. Le notebook de simulation indique aussi une borne théorique conditionnelle ε≈6,003 pour δ=10⁻⁵, sous ses hypothèses. Cette simulation n’est pas une collecte faite sur les appareils TN/TA et FedAvg seul ne prouve pas une confidentialité différentielle du système complet.</p>
+<h2>8. Étude en ligne TN/TA</h2>
+<h3>8.1 Bras A et B</h3>
+<table>
+<thead>
+<tr>
+<th>Bras</th>
+<th>Méthode</th>
+<th>Utilité expérimentale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Popularité OULAD</td>
+<td>Groupe de référence simple</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Classement hybride, MMR et signal terrain lorsqu’il est publié</td>
+<td>Méthode testée</td>
+</tr>
+</tbody>
+</table>
+<p>Les participants sont affectés aléatoirement à l’inscription. Leur affectation est conservée pour cette participation afin qu’une même participation ne change pas de méthode en cours de parcours. A et B ne signifient pas TN et TA : la cohorte déclarée (TN/TA) est une autre variable. A/B compare les méthodes; TN/TA décrit la cohorte déclarée. Cette allocation n’est pas stratifiée, donc de petits groupes peuvent être déséquilibrés.</p>
+<h3>8.2 Consentement, mesures et retrait</h3>
+<p>Le formulaire d’inscription présente le profil local et, séparément, l’accord facultatif pour l’étude. L’étude n’est pas requise pour utiliser le site. Les événements implémentés sont exposition, ouverture, complétion, score de quiz et satisfaction; les scores sont bornés entre 0 et 1. Le nom affiché et les commentaires libres ne sont pas envoyés au service terrain. Une personne peut retirer l’étude; la suppression du participant cascade sur ses événements et invalide le modèle terrain afin de déclencher un nouveau calcul.</p>
+<p>Sur une page d’inscription, la case facultative est décochée au départ. Si elle est sélectionnée, l’inscription à l’étude se fait avec le consentement joint à la soumission. Un profil déjà créé peut rejoindre l’étude séparément depuis la page étudiant. Cette logique évite de confondre l’accord de stockage local du profil et l’accord d’envoi de données terrain.</p>
+<h3>8.3 Comment les compteurs sont calculés</h3>
+<p>La table <code>events</code> utilise la clé primaire <code>(participant, kind, module)</code>. Par conséquent, le compteur d’interactions de ce service compte des <strong>combinaisons distinctes</strong> participant/type/module; un nouvel envoi de la même combinaison met à jour la ligne plutôt que d’en ajouter une autre. Ce compteur n’est pas un nombre brut de clics répétés. La table <code>participants</code> contient l’identifiant aléatoire, la cohorte déclarée, le bras, la version de consentement et la date d’inscription. Ces données sont conservées dans SQLite côté serveur.</p>
+<p>Une participation correspond à un identifiant navigateur/pseudonyme d’inscription, pas à une identité universitaire vérifiée. Deux navigateurs ou appareils peuvent créer deux inscriptions; deux personnes partageant un même contexte de navigateur peuvent aussi poser une difficulté d’interprétation. Les résultats ne permettent donc pas d’affirmer qu’un CNE est compté une seule fois.</p>
+<h3>8.4 ETL terrain et état de publication</h3>
+<p>Le serveur tente l’ETL au démarrage puis toutes les 60 secondes; le bouton administrateur permet aussi de déclencher un recalcul. Le pipeline attend au moins 20 participations, 150 événements distincts et au moins 10 lignes de scores quiz/satisfaction. Pour publier un signal par module, la logique de l’ETL exige aussi au moins cinq participants pour ce module. Il construit un prior moyen et des moyennes de module lissées, puis calcule une erreur absolue sur une tranche de validation des observations étiquetées.</p>
+<p>Le bouton <strong>Recalculer le modèle terrain (ETL)</strong> relit les événements déjà enregistrés et met à jour l’état/modèle s’il y a assez de données; il ne vide pas la base et ne supprime pas les anciennes participations. Un retrait est une opération séparée : il efface la participation et ses événements associés, puis marque le modèle à recalculer.</p>
+<p>L’indicateur <strong>MAE</strong> n’est pas une mesure de la précision des recommandations ni de la réussite éducative. Il correspond à l’erreur absolue de validation de ce petit agrégat de scores, pour les observations évaluables. Une valeur comme 0,267 observée dans un ancien instantané ne peut pas être qualifiée de « bonne » ou « mauvaise » sans baseline, taille de test et intervalle d’incertitude. Après un retrait, l’état « À recalculer après retrait » est attendu : les anciens compteurs peuvent rester visibles alors que le modèle a été invalidé.</p>
+<h3>8.5 Instantanés en ligne et incertitude</h3>
+<p>Un instantané enregistré dans le notebook 04 à <code>2026-12-30T18:51:41+01:00</code> indiquait <strong>25 participations</strong>, <strong>238 événements distincts</strong>, <strong>15 TN</strong>, <strong>10 TA</strong>, ETL « À recalculer après retrait » et modèle non publié. Un autre état du dashboard/rapport de revue, relevé à un moment distinct, indiquait 25 participations et 239 événements, avec 14 en A et 11 en B; des captures ultérieures montraient des compteurs plus élevés. Ces différences sont normales pour un service vivant et montrent pourquoi chaque chiffre doit être daté et rechargé avant le rendu final.</p>
+<p>Un instantané historique déjà consigné dans le rapport précédent donnait : complétion A 69,4 % (n=12) / B 75,0 % (n=9), quiz A 63,9 % (n=6) / B 61,1 % (n=6), satisfaction A 74,1 % (n=9) / B 67,4 % (n=9). Les p-values de Welch correspondantes étaient 0,775, 0,857 et 0,597. Elles sont supérieures à 0,05; ces résultats ne permettent pas de rejeter l’hypothèse nulle dans ces tests. Ils ne prouvent pas que A et B sont égaux ni qu’aucun effet n’existe : les échantillons sont petits et les mesures exploratoires. Avant soumission, il faut reprendre les nombres dans le dashboard en ligne et indiquer une date précise.</p>
+<h2>9. Interfaces et évolution du parcours</h2>
+<h3>9.1 Inscription et espace étudiant</h3>
+<p>La page d’entrée permet de créer un profil local avec nom affiché, cohorte déclarée TN/TA et trois à cinq cours. Le consentement au profil local est obligatoire pour la personnalisation locale. Le consentement à l’étude terrain est distinct et facultatif. L’accord d’étude a été déplacé dans le bloc de confidentialité de l’inscription pour rendre le choix visible au moment où l’étudiant crée son profil. Le profil local peut être effacé depuis l’espace étudiant.</p>
+<p>L’espace étudiant regroupe le message d’accueil, les suggestions, le catalogue, la bibliothèque de démonstration et les activités/quiz. Les marques de progression, préférences et une partie des retours restent dans le stockage local du navigateur. L’étude terrain transmet uniquement les événements de son schéma après participation.</p>
+<p><img src="figures/interface-etudiante.png" alt="Parcours étudiant"></p>
+<h3>9.2 Tableau administrateur réorganisé</h3>
+<p>La page administrateur a été restructurée afin que les sections répondent chacune à une question différente :</p>
+<ol>
+<li><strong>Étude terrain TN/TA</strong> : participations, événements distincts, cohortes, bras A/B, complétion, quiz, satisfaction et état ETL.</li>
+<li><strong>Catalogue de démonstration</strong> : correspondances entre intitulés EduRec et codes OULAD, présentées comme associations locales.</li>
+<li><strong>Évaluation chronologique</strong> : métriques calculées hors ligne sur OULAD et chargées depuis un JSON de rapport.</li>
+<li><strong>Configuration MMR</strong> : valeur λ et sélection du modèle fédéré de démonstration; réglage persistant dans un fichier local.</li>
+<li><strong>Expériences OULAD / FedAvg</strong> : simulation distincte, métriques de référence et compteurs de tours.</li>
+<li><strong>Benchmark offline et diversité</strong> : Popularité, Item-CF, TF-IDF, hybride, coverage, ILD et nouveauté.</li>
+<li><strong>Télémétrie technique</strong> : compteurs agrégés facultatifs sans identifiant ni ressource.</li>
+<li><strong>Suivi technique</strong> : état de l’API, du catalogue, de la dérive et du terrain.</li>
+</ol>
+<p>Le libellé de source rappelle que les interactions TN/TA peuvent alimenter le signal terrain du bras B après publication du modèle, mais ne réécrivent pas les tableaux OULAD hors ligne. Le tableau de l’étude en ligne est chargé depuis <code>https://omaymaben.pythonanywhere.com/api/admin/study</code>; les métriques offline viennent de fichiers du dépôt. Si le code local change, il faut aussi déployer les fichiers concernés sur l’hébergement pour que le site public affiche la nouvelle interface.</p>
+<p><img src="figures/tableau-administrateur.png" alt="Tableau administrateur"></p>
+<h3>9.3 Local vs hébergé</h3>
+<p>La base locale <code>data/processed/field_study.sqlite3</code> et la base du serveur hébergé sont indépendantes. Une interaction envoyée à une instance locale écrit dans sa base locale; elle n’apparaît pas automatiquement sur l’hébergement. Le dashboard a été ajusté pour lire l’API d’étude hébergée afin de montrer les participations en ligne même lorsque le tableau est ouvert depuis localhost. Les changements UI/API ne sont visibles sur le site public qu’après déploiement.</p>
+<h3>9.4 Séparation logique des panneaux</h3>
+<table>
+<thead>
+<tr>
+<th>Panneau administratif</th>
+<th>Source</th>
+<th>Les interactions TN/TA le modifient-elles directement?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Étude terrain A/B</td>
+<td>Base terrain du service indiqué</td>
+<td>Oui, après envoi/agrégation et actualisation</td>
+</tr>
+<tr>
+<td>Évaluation chronologique</td>
+<td>JSON de résultats OULAD produit hors ligne</td>
+<td>Non; il faut relancer l’évaluation OULAD</td>
+</tr>
+<tr>
+<td>Configuration du classement</td>
+<td>Paramètre λ et choix de configuration</td>
+<td>Le réglage modifie les classements concernés, pas les résultats de benchmark déjà écrits</td>
+</tr>
+<tr>
+<td>Expériences FedAvg</td>
+<td>Résultats/état de simulation OULAD</td>
+<td>Non; c’est une expérience séparée</td>
+</tr>
+<tr>
+<td>Benchmark offline OULAD</td>
+<td><code>reports/generated/evaluation.json</code></td>
+<td>Non</td>
+</tr>
+<tr>
+<td>Diversité/couverture</td>
+<td>Résultats offline des listes recommandées</td>
+<td>Non</td>
+</tr>
+<tr>
+<td>Télémétrie</td>
+<td>Compteurs techniques agrégés facultatifs</td>
+<td>Seulement si cette télémétrie est acceptée et envoyée; ce n’est pas le journal d’étude</td>
+</tr>
+</tbody>
+</table>
+<h3>9.5 Schéma d’architecture</h3>
+<figure><img src="figures/architecture_edurec.png" alt="Schéma EduRec"><figcaption>Schéma de synthèse EduRec</figcaption></figure>
+<h3>9.6 Flux étudiant et étude</h3>
+<figure><img src="figures/sequence_etude.png" alt="Schéma EduRec"><figcaption>Schéma de synthèse EduRec</figcaption></figure>
+<h2>10. APIs, stockage et notebooks de simulation</h2>
+<h3>10.1 APIs principales</h3>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/catalog</code></td>
+<td>Catalogue public de ressources OULAD</td>
+</tr>
+<tr>
+<td><code>GET /api/model</code></td>
+<td>Voisins item-item exportés</td>
+</tr>
+<tr>
+<td><code>GET /api/ranking/settings</code> / <code>POST</code></td>
+<td>Lire/sauvegarder λ et préférence FedAvg locale</td>
+</tr>
+<tr>
+<td><code>POST /api/study/enroll</code></td>
+<td>Créer une participation consentie et attribuer A/B</td>
+</tr>
+<tr>
+<td><code>POST /api/study/event</code></td>
+<td>Ajouter ou mettre à jour l’événement terrain conforme au schéma</td>
+</tr>
+<tr>
+<td><code>DELETE /api/study/{participant_id}</code></td>
+<td>Retrait et suppression des événements associés</td>
+</tr>
+<tr>
+<td><code>GET /api/study/model</code></td>
+<td>Récupérer le signal terrain publié ou nul</td>
+</tr>
+<tr>
+<td><code>GET /api/admin/study</code></td>
+<td>Résumé agrégé de l’étude pour l’administration</td>
+</tr>
+<tr>
+<td><code>POST /api/admin/study/etl</code></td>
+<td>Déclencher l’ETL terrain</td>
+</tr>
+<tr>
+<td><code>POST /api/telemetry</code></td>
+<td>Enregistrer un type technique agrégé et une latence éventuelle</td>
+</tr>
+<tr>
+<td><code>GET /api/admin/metrics</code></td>
+<td>Agrégats et états de l’instance locale</td>
+</tr>
+</tbody>
+</table>
+<p><code>/api/telemetry</code> accepte un schéma limité : type d’événement, latence facultative et jour de réception. Elle ne reçoit pas d’identifiant utilisateur, d’identifiant de ressource ou de texte libre. L’étude TN/TA est une API distincte parce qu’elle doit calculer des réponses par participation consentie.</p>
+<h3>10.2 Ce que FedAvg signifie ici</h3>
+<p>Le notebook 02 et le script de simulation répartissent artificiellement des historiques OULAD en clients simulés et agrègent des paramètres par FedAvg. Ce sont des calculs locaux sur une machine, pas des entraînements reçus des téléphones des étudiants. La variante bruitée et la borne ε sont des expériences pédagogiques sous hypothèses définies; le serveur de démonstration n’implémente pas automatiquement toutes les garanties requises pour une confidentialité différentielle de bout en bout.</p>
+<h2>11. Choix de paramètres et cohérence entre scripts</h2>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeurs examinées / valeur observée</th>
+<th>Sens</th>
+<th>Décision à documenter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K</td>
+<td>5, 10, 20; benchmark de présentation @10</td>
+<td>Longueur de liste</td>
+<td>Garder @10 comme format central du rapport; expliquer le compromis avec K=5/20</td>
+</tr>
+<tr>
+<td><code>TOP_NEIGHBORS</code></td>
+<td>8, 24, 48; sweep notebook gagnant 8</td>
+<td>Nombre de voisins item-item utilisés par ressource vue</td>
+<td>Le fichier courant contient 8 voisins par ressource</td>
+</tr>
+<tr>
+<td>λ MMR</td>
+<td>0, 0,72, 1; le sweep validation choisit 1</td>
+<td>Compromis pertinence / pénalité de redondance</td>
+<td>λ=1 annule la diversité; conserver une valeur de compromis si la diversité est un objectif</td>
+</tr>
+<tr>
+<td><code>MAX_USERS</code></td>
+<td>600 dans <code>scripts/evaluate.py</code>; notebook limité à 584 profils éligibles</td>
+<td>Budget maximum d’évaluation</td>
+<td>Paramètre de calcul/échantillonnage, pas un réglage du modèle</td>
+</tr>
+<tr>
+<td>Rang SVD</td>
+<td>8, 16, 24, 32, 48; minimum validation à 32</td>
+<td>Complexité de la factorisation latente</td>
+<td>32 est le meilleur point de la courbe enregistrée; SVD reste hors du moteur Item-CF</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Point de cohérence trouvé dans le dépôt :</strong> le sweep du notebook met ensuite sa variable <code>TOP_NEIGHBORS</code> au choix 8 et l’export actuel contient 8 voisins par item. <code>scripts/build_ondevice_model.py</code> définit cependant <code>TOP_N=24</code>. Si le modèle est reconstruit par ce script, la taille des voisinages changera. Le rapport ne traite donc pas 8 et 24 comme une configuration déjà harmonisée. Il faut choisir une seule source de vérité pour le rebuild et vérifier l’artefact après réentraînement.</p>
+<p>Le λ de sauvegarde local est actuellement <code>0,67</code> dans <code>recommendation_settings.json</code>; le champ par défaut du modèle API est <code>0,72</code> et les notebooks peuvent afficher leurs valeurs de leur propre exécution. Les réglages peuvent diverger entre dépôt local, notebook, JSON et site hébergé. Avant une présentation, noter la valeur effectivement chargée par l’instance montrée et ne pas citer une valeur par défaut comme si elle était partout appliquée.</p>
+<h2>12. Ce que l’on peut conclure</h2>
+<ol>
+<li>Le prototype complet combine données publiques OULAD, recommandations côté navigateur, étude TN/TA facultative et tableau de bord.</li>
+<li>La popularité, Item-CF, SVD, l’hybride et MMR ont été comparés, mais le classement dépend du protocole d’évaluation.</li>
+<li>K=5 améliore le nDCG dans le holdout du notebook, K=20 améliore le rappel; K=10 est conservé comme compromis et format standard @10.</li>
+<li>Le sweep préférait 8 voisins et λ=1 sur 30 profils. Ce réglage est exploratoire et λ=1 ne produit pas de diversité MMR.</li>
+<li>La courbe SVD suggère un léger surajustement à 48 facteurs et un minimum validation à 32; elle ne concerne pas Item-CF.</li>
+<li>Les A/B TN/TA sont exploratoires. Des p-values &gt;0,05 ne prouvent ni égalité ni absence d’effet.</li>
+<li>Les compteurs terrain, le benchmark OULAD, la simulation FedAvg et la télémétrie sont des sources différentes; seuls les panneaux explicitement liés à chaque source doivent changer avec cette source.</li>
+</ol>
+<h2>13. Étapes à faire avant le rendu final</h2>
+<ol>
+<li>Harmoniser <code>TOP_N</code> entre le notebook et le script de construction, relancer le build retenu, puis consigner la version et le nombre de voisins exportés.</li>
+<li>Choisir le critère principal de sélection (nDCG, précision, rappel, diversité ou compromis), fixer le protocole, utiliser validation pour choisir, et garder test pour la confirmation finale.</li>
+<li>Rejouer le sweep des voisins et λ sur plusieurs graines ou folds, puis rapporter moyenne, variabilité et métriques de diversité en plus du nDCG.</li>
+<li>Actualiser les chiffres A/B directement depuis l’API hébergée à une date annoncée; vérifier le statut ETL, le modèle publié, les n par mesure, t/p de Welch et Cohen d.</li>
+<li>Déployer sur PythonAnywhere les modifications d’interface/API qui doivent être visibles en ligne; localhost et hébergement ont des bases différentes.</li>
+<li>Documenter avec l’encadrant/établissement le consentement, la finalité, les personnes autorisées, la durée de conservation et la procédure de retrait.</li>
+<li>Le PDF de 15 pages a été généré à partir de cette version; après toute modification du Markdown, le régénérer et contrôler de nouveau son rendu page par page.</li>
+</ol>
+<h2>Conclusion</h2>
+<p>EduRec a évolué d’un moteur offline sur OULAD vers un prototype étudiant avec personnalisation locale et étude terrain A/B facultative. Les travaux incluent la préparation des données, Item-CF, les comparaisons avec Popularité/SVD/hybride, des essais de K et d’hyperparamètres, un graphique Training/Validation, plusieurs notebooks, l’ETL de terrain, des APIs et une page administrateur organisée par source.</p>
+<p>Les expériences donnent des résultats utiles pour expliquer les choix, mais elles ne doivent pas être réunies en un seul classement artificiel : les protocoles ne sont pas identiques et les données de terrain ne sont pas le jeu OULAD. À ce stade, l’argument le plus défendable est de présenter un prototype fonctionnel, des comparaisons reproductibles et des limites explicites, puis d’harmoniser les paramètres de reconstruction et d’actualiser l’instantané en ligne avant le dépôt final.</p>
+<h2>Références et fichiers de reproduction</h2>
+<ul>
+<li>Kuzilek, J., Hlosta, M. &amp; Zdrahal, Z. (2017). <em>OULAD: Open University Learning Analytics Dataset</em>. Figshare, DOI <code>10.6084/m9.figshare.5081998.v1</code>.</li>
+<li><code>README.md</code> — installation, architecture et commandes de reproduction.</li>
+<li><code>docs/protocole_terrain.md</code> — préparation et interprétation de l’étude TN/TA.</li>
+<li><code>notebooks/entrainement_modele.ipynb</code> — comparaison des méthodes, K, voisins/λ, SVD et export.</li>
+<li><code>notebooks/01_eda_baselines.ipynb</code>, <code>02_federated_hybrid.ipynb</code>, <code>03_evaluation_ablation.ipynb</code>, <code>04_comparaison_oulad_terrain.ipynb</code>.</li>
+<li><code>scripts/evaluate_calendar.py</code> et <code>reports/generated/calendar_evaluation.json</code> — protocole chronologique commun.</li>
+<li><code>scripts/evaluate.py</code> et <code>reports/generated/evaluation.json</code> — benchmark complémentaire et diversité.</li>
+<li><code>reports/generated/extended_experiments.json</code> — trois graines, ablation et simulation DP.</li>
+<li><code>reports/generated/fedavg_round.json</code> — résumé de la simulation FedAvg.</li>
+<li><code>src/field_study.py</code>, <code>app.py</code>, <code>static/study-admin.js</code> — logique d’étude, APIs et dashboard.</li>
+</ul>
+</body></html>
